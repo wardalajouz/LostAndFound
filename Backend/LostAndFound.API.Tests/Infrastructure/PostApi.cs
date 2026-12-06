@@ -22,7 +22,11 @@ public static class PostApi
         string? additionalLocationDetails = "Second floor",
         string dateOccurred = "2026-11-01",
         bool handedToSecurity = false,
-        string? verificationDetails = null) => new()
+        string? verificationDetails = null,
+        string? securityOffice = null,
+        string? handoverDate = null,
+        string? handoverTime = null,
+        string? pickupInstructions = null) => new()
     {
         ["type"] = type,
         ["itemName"] = itemName,
@@ -34,8 +38,18 @@ public static class PostApi
         ["additionalLocationDetails"] = additionalLocationDetails,
         ["dateOccurred"] = dateOccurred,
         ["handedToSecurity"] = handedToSecurity,
-        ["verificationDetails"] = verificationDetails
+        ["verificationDetails"] = verificationDetails,
+
+        // A handed-over item needs its office, date and time; tests that do not care get valid ones.
+        ["securityOffice"] = securityOffice ?? (handedToSecurity ? DefaultSecurityOffice : null),
+        ["handoverDate"] = handoverDate ?? (handedToSecurity ? dateOccurred : null),
+        ["handoverTime"] = handoverTime ?? (handedToSecurity ? DefaultHandoverTime : null),
+        ["pickupInstructions"] = pickupInstructions
     };
+
+    public const string DefaultSecurityOffice = "Main Gate Security Office";
+
+    public const string DefaultHandoverTime = "10:30:00";
 
     /// <summary>The same fields without "type", which cannot be changed by an update.</summary>
     public static Dictionary<string, object?> UpdateBody(Dictionary<string, object?> body)

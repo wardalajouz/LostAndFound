@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Findly lost and found platform for Yarmouk University.">
+  <title>My Items | Findly</title>
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/reports.css">
+</head>
+<body data-page="my-items">
+<div id="app" v-cloak>
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="home.html">Findly<span>.</span></a>
+    <nav class="nav-links" :aria-label="t.mainNavigation">
+      <a href="home.html">{{ t.home }}</a>
+      <a href="browse.html">{{ t.browse }}</a>
+      <a href="my-items.html" :aria-current="page === 'my-items' ? 'page' : null">{{ t.myItems }}</a>
+      <a href="create-lost.html" :aria-current="page === 'create-lost' ? 'page' : null">{{ t.createLost }}</a>
+      <a href="create-found.html" :aria-current="page === 'create-found' ? 'page' : null">{{ t.createFound }}</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+      <template v-if="signedIn">
+        <button class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
+        <a class="btn btn-primary" href="dashboard.html">{{ t.myDashboard }}</a>
+      </template>
+      <a v-else class="btn btn-light" href="login.html">{{ t.login }}</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="section page-intro reports-intro">
+    <p class="eyebrow">{{ t.campusTag }}</p>
+    <h1>{{ t[pageTitle] }}</h1>
+    <p>{{ t[pageLead] }}</p>
+  </section>
+  <section class="section my-items-section">
+    <div class="report-card">
+      <div class="my-items-toolbar">
+        <div class="field">
+          <label for="mySearch">{{ t.search }}</label>
+          <input id="mySearch" type="search" v-model.trim="mySearch" maxlength="100" :placeholder="t.searchHint">
+        </div>
+        <div class="field">
+          <label for="mySort">{{ t.sort }}</label>
+          <select id="mySort" v-model="mySort">
+            <option value="Newest">{{ t.newest }}</option>
+            <option value="Oldest">{{ t.oldest }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="tabs" role="group" :aria-label="t.filterType">
+        <button type="button" v-for="kind in ['All', 'Lost', 'Found']" :key="kind" :class="{selected: myType === kind}" @click="myType = kind">{{ kindLabel(kind) }}</button>
+      </div>
+      <div class="tabs" role="group" :aria-label="t.filterStatus">
+        <button type="button" v-for="kind in ['All', 'Active', 'Resolved']" :key="kind" :class="{selected: myStatus === kind}" @click="myStatus = kind">{{ kindLabel(kind) }}</button>
+      </div>
+      <p v-if="loadState === 'loading'" class="list-status" role="status">{{ t.loading }}</p>
+      <div v-else-if="loadState === 'error'" class="empty-card my-empty" role="alert">
+        <h2>{{ t.loadFailed }}</h2>
+        <button class="btn btn-light" type="button" @click="loadMyPosts">{{ t.tryAgain }}</button>
+      </div>
+      <div v-else-if="myPosts.length" class="post-grid my-post-grid">
+        <article class="post-card" v-for="post in myPosts" :key="post.id">
+          <img v-if="post.thumbnailUrl" class="post-thumb" :src="apiUrl(post.thumbnailUrl)" alt="" loading="lazy">
+          <div v-else class="post-thumb post-thumb-empty" aria-hidden="true">📷</div>
+          <div class="post-card-body">
+            <div class="post-tags">
+              <span class="type-badge" :class="post.type === 'Lost' ? 'lost' : 'found'">{{ kindLabel(post.type) }}</span>
+              <span class="status-badge" :class="{ active: post.status === 'Active' }">{{ kindLabel(post.status) }}</span>
+            </div>
+            <h3>{{ post.itemName }}</h3>
+            <p>{{ post.shortDescription }}</p>
+            <p class="post-meta">{{ categoryLabel(post.category) }} · {{ post.campusLocation.name }} · {{ formatDay(post.dateOccurred) }}</p>
+            <div class="post-card-actions">
+              <a class="btn btn-light" :href="'post-details.html?id=' + encodeURIComponent(post.id)">{{ t.viewDetails }}</a>
+              <template v-if="post.status === 'Active'">
+                <a class="btn btn-light" :href="'edit-post.html?id=' + encodeURIComponent(post.id)">{{ t.edit }}</a>
+                <button type="button" class="btn btn-light" @click="openAction('resolve', post)">{{ t.markResolved }}</button>
+              </template>
+              <button type="button" class="btn btn-light danger-button" @click="openAction('delete', post)">{{ t.delete }}</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div v-else class="empty-card my-empty">
+        <div class="empty-icon" aria-hidden="true">📋</div>
+        <h2>{{ hasFilters ? t.noMatchingReports : t.noOwnReports }}</h2>
+        <p>{{ hasFilters ? t.noMatchingReportsText : t.noOwnReportsText }}</p>
+        <div class="button-row centered-actions">
+          <a class="btn btn-primary" href="create-lost.html">{{ t.createLost }}</a>
+          <a class="btn btn-light" href="create-found.html">{{ t.createFound }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="overlay" v-if="pendingAction" @click.self="closeAction">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="action-title">
+      <h2 id="action-title">{{ pendingAction.action === 'delete' ? t.deleteTitle : t.resolveTitle }}</h2>
+      <p>{{ pendingAction.action === 'delete' ? t.deleteText : t.resolveText }}</p>
+      <p class="form-banner">{{ pendingAction.post.itemName }}</p>
+      <p v-if="actionError" class="feedback error" role="alert">{{ t[actionError] }}</p>
+      <div class="button-row">
+        <button class="btn btn-primary" type="button" :disabled="busy" @click="confirmAction">{{ pendingAction.action === 'delete' ? t.delete : t.markResolved }}</button>
+        <button class="btn btn-light" type="button" @click="closeAction">{{ t.cancel }}</button>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>Findly.</strong><p>{{ t.footerText }}</p></div>
+    <nav class="footer-links" :aria-label="t.footerNavigation">
+      <a href="home.html">{{ t.home }}</a>
+      <a href="browse.html">{{ t.browse }}</a>
+      <a href="my-items.html">{{ t.myItems }}</a>
+      <a href="help.html">{{ t.help }}</a>
+    </nav>
+  </div>
+</footer>
+</div>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="js/language.js"></script>
+<script src="js/config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/api.js"></script>
+<script src="js/reports.js"></script>
+
+</body>
+</html>

@@ -78,6 +78,9 @@ public sealed class AdminPostService(
                 p.Status,
                 p.Visibility,
                 p.HandedToSecurity,
+                p.HandedToSecurity && p.SecurityOffice != null && p.HandoverDate != null && p.HandoverTime != null
+                    ? new SecurityHandoverResponse(p.SecurityOffice, p.HandoverDate.Value, p.HandoverTime.Value, p.PickupInstructions)
+                    : null,
                 new CampusLocationResponse(p.CampusLocation.Id, arabic ? p.CampusLocation.NameAr : p.CampusLocation.NameEn),
                 p.DateOccurred,
                 new UserSummaryResponse(p.Owner.Id, p.Owner.FullName, p.Owner.AvatarUrl),

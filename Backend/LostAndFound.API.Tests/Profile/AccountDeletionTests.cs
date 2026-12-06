@@ -49,6 +49,7 @@ public sealed class AccountDeletionTests(FindlyApiFactory factory) : IClassFixtu
     {
         (string token, _, Guid id) = await _client.NewAccountAsync("Ward Haddad");
         AvatarResponse avatar = await _client.UploadAvatarOkAsync(token, ImageApi.Jpeg());
+        (await _client.UpdateProfileAsync(token, (await _client.ProfileAsync(token)).Email, fullName: "Ward Haddad", bio: "Third-year IT student")).EnsureSuccessStatusCode();
 
         await _client.DeleteAccountAsync(token, Password);
 
@@ -60,6 +61,7 @@ public sealed class AccountDeletionTests(FindlyApiFactory factory) : IClassFixtu
             Assert.Null(user.NormalizedEmail);
             Assert.Null(user.PasswordHash);
             Assert.Null(user.AvatarUrl);
+            Assert.Null(user.Bio);
             Assert.NotNull(user.DeletedAt);
             Assert.DoesNotContain("@", user.UserName);
         });

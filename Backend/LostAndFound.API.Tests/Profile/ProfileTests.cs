@@ -46,6 +46,32 @@ public sealed class ProfileTests(FindlyApiFactory factory) : IClassFixture<Findl
     }
 
     [Fact]
+    public async Task About_me_is_saved_trimmed_and_cleared_when_blank()
+    {
+        (string token, string email, _) = await _client.NewAccountAsync();
+
+        HttpResponseMessage saved = await _client.UpdateProfileAsync(token, email, bio: "  Third-year IT student  ");
+        ProfileResponse withBio = await _client.ProfileAsync(token);
+        await _client.UpdateProfileAsync(token, email, bio: "   ");
+        ProfileResponse cleared = await _client.ProfileAsync(token);
+
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal("Third-year IT student", withBio.Bio);
+        Assert.Null(cleared.Bio);
+    }
+
+    [Fact]
+    public async Task About_me_longer_than_250_characters_returns_400()
+    {
+        (string token, string email, _) = await _client.NewAccountAsync();
+
+        HttpResponseMessage response = await _client.UpdateProfileAsync(token, email, bio: new string('a', 251));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await response.ReadJsonAsync()).GetProperty("errors").TryGetProperty("Bio", out _));
+    }
+
+    [Fact]
     public async Task Changing_the_email_needs_the_current_password()
     {
         (string token, string email, _) = await _client.NewAccountAsync();

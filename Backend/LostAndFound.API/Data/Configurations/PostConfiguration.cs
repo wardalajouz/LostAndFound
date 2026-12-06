@@ -14,6 +14,8 @@ internal sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         builder.Property(p => p.Description).HasMaxLength(2000);
         builder.Property(p => p.AdditionalLocationDetails).HasMaxLength(300);
         builder.Property(p => p.VerificationDetails).HasMaxLength(1000);
+        builder.Property(p => p.SecurityOffice).HasMaxLength(100);
+        builder.Property(p => p.PickupInstructions).HasMaxLength(500);
 
         builder.HasOne(p => p.Owner)
             .WithMany(u => u.Posts)

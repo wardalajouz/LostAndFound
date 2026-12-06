@@ -1,3 +1,4 @@
+using LostAndFound.Api.Contracts.Users;
 using LostAndFound.Api.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -12,6 +13,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.FullName).HasMaxLength(100);
         builder.Property(u => u.AvatarUrl).HasMaxLength(500);
+        builder.Property(u => u.Bio).HasMaxLength(UserLimits.BioLength);
 
         // Identity creates a non-unique index on NormalizedEmail; make it unique.
         // SQL Server filters out NULLs, so cleared emails on deleted accounts do not clash.

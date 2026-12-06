@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Findly Yarmouk University lost and found frontend design.">
+  <title>Security Handovers | Findly</title>
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/workspace.css">
+</head>
+<body data-page="admin-handovers">
+<div id="app" v-cloak>
+  <header class="site-header workspace-topbar">
+    <div class="nav-inner">
+      <a class="brand" href="home.html">Findly<span>.</span></a>
+      <nav class="nav-links" :aria-label="language === 'ar' ? 'القائمة الرئيسية' : 'Main navigation'">
+        <a href="home.html">{{ t.home }}</a>
+        <a href="browse.html">{{ t.browse }}</a>
+        <a href="dashboard.html">{{ t.myDashboard }}</a>
+        <a v-if="isAdmin" href="admin-dashboard.html">{{ t.security }}</a>
+
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+        <button v-if="signedIn" class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
+        <a v-else class="btn btn-primary" href="login.html">{{ t.login }}</a>
+      </div>
+    </div>
+  </header>
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar">
+      <p class="sidebar-title">{{ language === 'ar' ? "إدارة الأمن" : "SECURITY ADMIN" }}</p>
+      <a href="admin-dashboard.html" :class="{ active: page === 'admin-dashboard' }">{{ language === "ar" ? "لوحة الأمن" : "Dashboard" }}</a>
+      <a href="admin-posts.html" :class="{ active: page === 'admin-posts' }">{{ language === "ar" ? "البلاغات" : "Posts" }}</a>
+      <a href="admin-users.html" :class="{ active: page === 'admin-users' }">{{ language === "ar" ? "المستخدمون" : "Users" }}</a>
+      <a href="admin-stats.html" :class="{ active: page === 'admin-stats' }">{{ language === "ar" ? "الإحصائيات" : "Statistics" }}</a>
+      <a href="admin-cases.html" :class="{ active: page === 'admin-cases' }">{{ language === "ar" ? "المحلولة" : "Resolved" }}</a>
+      <a href="admin-handovers.html" :class="{ active: page === 'admin-handovers' }">{{ language === "ar" ? "التسليمات" : "Handovers" }}</a>
+      <div class="sidebar-foot">
+
+        <p v-if="signedInName">{{ fill(t.signedInAs, { name: signedInName }) }}</p>
+      </div>
+    </aside>
+    <main class="workspace-main">
+      <div class="workspace-heading">
+        <div><p class="eyebrow">YARMOUK UNIVERSITY · FINDLY</p><h1>{{ language === 'ar' ? "تسليمات الأمن" : "Security Handovers" }}</h1><p>{{ language === 'ar' ? "عرض الأغراض التي تم تسليمها لأمن الجامعة." : "View items reported as handed to campus security." }}</p></div>
+      </div>
+      <section class="panel"><div class="panel-head"><h2>{{ t.securityHandovers }}</h2></div><div v-if="handovers.length" class="handover-grid"><button v-for="h in handovers" :key="h.id" class="handover-entry" :class="{active: selectedHandover===h.id}" type="button" @click="selectedHandover=h.id"><strong>{{ language === 'ar' ? h.arName : h.name }}</strong><span>{{ h.office }}</span><small>{{ h.date }} · {{ h.time }}</small></button></div><div v-if="chosenHandover" class="handover-detail"><h3>{{ t.handoverDetails }}</h3><dl><dt>{{ t.item }}</dt><dd>{{ language === 'ar' ? chosenHandover.arName : chosenHandover.name }}</dd><dt>{{ t.office }}</dt><dd>{{ chosenHandover.office }}</dd><dt>{{ t.date }}</dt><dd>{{ chosenHandover.date }}</dd><dt>{{ t.time }}</dt><dd>{{ chosenHandover.time }}</dd><dt>{{ t.pickup }}</dt><dd>{{ language === 'ar' ? chosenHandover.arPickup : chosenHandover.pickup }}</dd></dl><p class="tiny-note">{{ t.verificationPrivate }}</p></div><div v-if="!handovers.length" class="placeholder-block"><div class="placeholder-symbol">📭</div><h3>{{ t.noData }}</h3><p>{{ t.connectHint }}</p></div></section>
+    </main>
+  </div>
+  <div class="action-modal-backdrop" v-if="modalAction" @click.self="closeAction"><section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="shared-action-title"><h2 id="shared-action-title">{{ t[modalAction + 'Title'] }}</h2><p v-if="modalItem"><strong>{{ modalItem.name }}</strong></p><p>{{ t[modalAction + 'Text'] }}</p>
+    <template v-if="modalNeedsReason"><label class="user-manage-label" for="modal-reason">{{ t.actionReason }}</label><textarea id="modal-reason" class="field-control user-manage-reason" rows="3" maxlength="500" v-model.trim="modalReason" :placeholder="t.actionReasonHint"></textarea></template>
+    <template v-if="modalAction === 'deleteAccount'"><label class="user-manage-label" for="modal-password">{{ t.passwordToConfirm }}</label><input id="modal-password" class="field-control" type="password" autocomplete="current-password" v-model="modalPassword"></template>
+    <p v-if="modalError" class="user-manage-error" role="alert">{{ fill(t[modalError], { seconds: 30 }) }}</p>
+    <div class="button-row user-manage-buttons"><button class="btn" :class="modalDanger ? 'btn-light danger-button' : 'btn-primary'" type="button" :disabled="busy" @click="confirmAction">{{ t[modalAction + 'Confirm'] }}</button><button class="btn btn-light" type="button" @click="closeAction">{{ t.cancel }}</button></div></section></div>
+  <footer class="footer workspace-footer"><div class="footer-inner"><div><strong>Findly.</strong><p>{{ t.footerText }}</p></div><nav class="footer-links"><a href="home.html">{{ t.home }}</a><a href="help.html">{{ t.help }}</a><a href="privacy.html">{{ t.privacy }}</a><a href="terms.html">{{ t.terms }}</a></nav></div></footer>
+</div>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="js/language.js"></script>
+<script src="js/config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/api.js"></script>
+<script src="js/workspace-text.js"></script>
+<script src="js/workspace-user.js"></script>
+<script src="js/workspace-admin.js"></script>
+<script src="js/workspace.js"></script>
+
+</body>
+</html>

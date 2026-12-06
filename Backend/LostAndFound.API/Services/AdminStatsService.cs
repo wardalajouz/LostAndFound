@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LostAndFound.Api.Services;
 
-/// <summary>Numbers and chart data for the security dashboard. Deleted posts are not counted.</summary>
+/// <summary>Numbers and chart data for the security dashboard. Deleted posts and deleted accounts are not counted.</summary>
 public sealed class AdminStatsService(AppDbContext db, IRequestLanguage requestLanguage, TimeProvider timeProvider)
     : IAdminStatsService
 {
@@ -26,7 +26,8 @@ public sealed class AdminStatsService(AppDbContext db, IRequestLanguage requestL
                 Lost = g.Count(p => p.Type == PostType.Lost),
                 Found = g.Count(p => p.Type == PostType.Found),
                 Active = g.Count(p => p.Status == PostStatus.Active),
-                Resolved = g.Count(p => p.Status == PostStatus.Resolved)
+                Resolved = g.Count(p => p.Status == PostStatus.Resolved),
+                HandedToSecurity = g.Count(p => p.HandedToSecurity)
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -37,7 +38,10 @@ public sealed class AdminStatsService(AppDbContext db, IRequestLanguage requestL
             totals?.Resolved ?? 0,
             await ByCategoryAsync(posts, cancellationToken),
             await ByCampusLocationAsync(posts, cancellationToken),
-            await ByMonthAsync(posts, cancellationToken));
+            await ByMonthAsync(posts, cancellationToken),
+            totals?.HandedToSecurity ?? 0,
+            await db.Users.CountAsync(u => u.DeletedAt == null, cancellationToken),
+            await db.Conversations.CountAsync(cancellationToken));
     }
 
     /// <summary>Every category is listed, including those with no posts, so charts keep a fixed shape.</summary>

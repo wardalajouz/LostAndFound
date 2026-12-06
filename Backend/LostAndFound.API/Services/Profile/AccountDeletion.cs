@@ -68,6 +68,7 @@ public sealed class AccountDeletion(AppDbContext db, IFileStorage storage, TimeP
         user.PasswordHash = null;
         user.PhoneNumber = null;
         user.AvatarUrl = null;
+        user.Bio = null;
         user.SecurityStamp = Guid.NewGuid().ToString("N");
         user.DeletedAt = timeProvider.GetUtcNow();
     }

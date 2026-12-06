@@ -12,6 +12,7 @@ public sealed record AdminPostResponse(
     PostStatus Status,
     PostVisibility Visibility,
     bool HandedToSecurity,
+    SecurityHandoverResponse? Handover,
     CampusLocationResponse CampusLocation,
     DateOnly DateOccurred,
     UserSummaryResponse Publisher,

@@ -22,6 +22,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<INotifier, DatabaseNotifier>()
             .AddScoped<IAuthService, AuthService>()
             .AddScoped<ICampusLocationService, CampusLocationService>()
+            .AddScoped<IPublicStatsService, PublicStatsService>()
             .AddScoped<IPostService, PostService>()
             .AddScoped<IPostImageService, PostImageService>()
             .AddScoped<IMyPostsService, MyPostsService>()

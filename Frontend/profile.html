@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Findly Yarmouk University lost and found frontend design.">
+  <title>My Profile | Findly</title>
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/workspace.css">
+</head>
+<body data-page="profile">
+<div id="app" v-cloak>
+  <header class="site-header workspace-topbar">
+    <div class="nav-inner">
+      <a class="brand" href="home.html">Findly<span>.</span></a>
+      <nav class="nav-links" :aria-label="language === 'ar' ? 'القائمة الرئيسية' : 'Main navigation'">
+        <a href="home.html">{{ t.home }}</a>
+        <a href="browse.html">{{ t.browse }}</a>
+        <a href="dashboard.html">{{ t.myDashboard }}</a>
+        <a v-if="isAdmin" href="admin-dashboard.html">{{ t.security }}</a>
+
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+        <button v-if="signedIn" class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
+        <a v-else class="btn btn-primary" href="login.html">{{ t.login }}</a>
+      </div>
+    </div>
+  </header>
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar">
+      <p class="sidebar-title">{{ language === 'ar' ? "حسابي" : "MY FINDLY" }}</p>
+      <a href="dashboard.html" :class="{ active: page === 'dashboard' }">{{ language === "ar" ? "لوحة المستخدم" : "Dashboard" }}</a>
+      <a href="my-items.html" :class="{ active: page === 'my-items' }">{{ language === "ar" ? "بلاغاتي" : "My Items" }}</a>
+      <a href="messages.html" :class="{ active: page === 'messages' }">{{ language === "ar" ? "المحادثات" : "Messages" }}</a>
+      <a href="notifications.html" :class="{ active: page === 'notifications' }">{{ language === "ar" ? "الإشعارات" : "Notifications" }}</a>
+      <a href="profile.html" :class="{ active: page === 'profile' }">{{ language === "ar" ? "الملف الشخصي" : "Profile" }}</a>
+      <a href="settings.html" :class="{ active: page === 'settings' }">{{ language === "ar" ? "الإعدادات" : "Settings" }}</a>
+      <div class="sidebar-foot">
+
+        <p v-if="signedInName">{{ fill(t.signedInAs, { name: signedInName }) }}</p>
+      </div>
+    </aside>
+    <main class="workspace-main">
+      <div class="workspace-heading">
+        <div><p class="eyebrow">YARMOUK UNIVERSITY · FINDLY</p><h1>{{ language === 'ar' ? "الملف الشخصي" : "My Profile" }}</h1><p>{{ language === 'ar' ? "اعرضي بيانات حسابك وعدّليها." : "View and edit your account profile." }}</p></div>
+      </div>
+      <section class="panel profile-panel"><div class="profile-header"><span class="profile-avatar"><img v-if="avatarUrl" :src="avatarUrl" :alt="t.profilePicture"><template v-else>👤</template></span><div><h2>{{ t.personalInformation }}</h2><p>{{ t.profileHint }}</p><div class="avatar-actions"><button class="btn btn-light" type="button" :disabled="avatarBusy || loadState !== 'ready'" @click="chooseAvatar">{{ t.changePhoto }}</button><span class="tiny-note">{{ t.avatarHint }}</span><input ref="avatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="uploadAvatar"></div></div></div>
+<form @submit.prevent="checkForm('profile')" class="input-grid"><label>{{ t.fullName }}<input class="field-control" v-model.trim="profile.fullName" maxlength="100" required :placeholder="t.fullName"></label><label>{{ t.email }}<input class="field-control" type="email" v-model.trim="profile.email" maxlength="256" required :placeholder="t.email"></label><label v-if="emailChanged">{{ t.currentPasswordForEmail }}<input class="field-control" type="password" v-model="currentPassword" autocomplete="current-password" required></label><label>{{ t.userType }}<select class="field-control" v-model="profile.userType"><option value="Student">{{ t.student }}</option><option value="Faculty">{{ t.faculty }}</option><option value="Staff">{{ t.staff }}</option><option value="Visitor">{{ t.visitor }}</option></select></label><label>{{ t.aboutMe }}<textarea class="field-control" rows="3" v-model.trim="profile.bio" maxlength="250" :placeholder="t.aboutMe"></textarea></label><div class="full-row button-row"><button class="btn btn-primary" type="submit" :disabled="saving || loadState !== 'ready'">{{ t.previewSave }}</button><p class="form-note" v-if="notice" role="status">{{ notice }}</p></div></form>
+</section>
+    </main>
+  </div>
+  <div class="action-modal-backdrop" v-if="modalAction" @click.self="closeAction"><section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="shared-action-title"><h2 id="shared-action-title">{{ t[modalAction + 'Title'] }}</h2><p v-if="modalItem"><strong>{{ modalItem.name }}</strong></p><p>{{ t[modalAction + 'Text'] }}</p>
+    <template v-if="modalNeedsReason"><label class="user-manage-label" for="modal-reason">{{ t.actionReason }}</label><textarea id="modal-reason" class="field-control user-manage-reason" rows="3" maxlength="500" v-model.trim="modalReason" :placeholder="t.actionReasonHint"></textarea></template>
+    <template v-if="modalAction === 'deleteAccount'"><label class="user-manage-label" for="modal-password">{{ t.passwordToConfirm }}</label><input id="modal-password" class="field-control" type="password" autocomplete="current-password" v-model="modalPassword"></template>
+    <p v-if="modalError" class="user-manage-error" role="alert">{{ fill(t[modalError], { seconds: 30 }) }}</p>
+    <div class="button-row user-manage-buttons"><button class="btn" :class="modalDanger ? 'btn-light danger-button' : 'btn-primary'" type="button" :disabled="busy" @click="confirmAction">{{ t[modalAction + 'Confirm'] }}</button><button class="btn btn-light" type="button" @click="closeAction">{{ t.cancel }}</button></div></section></div>
+  <footer class="footer workspace-footer"><div class="footer-inner"><div><strong>Findly.</strong><p>{{ t.footerText }}</p></div><nav class="footer-links"><a href="home.html">{{ t.home }}</a><a href="help.html">{{ t.help }}</a><a href="privacy.html">{{ t.privacy }}</a><a href="terms.html">{{ t.terms }}</a></nav></div></footer>
+</div>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="js/language.js"></script>
+<script src="js/config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/api.js"></script>
+<script src="js/workspace-text.js"></script>
+<script src="js/workspace-user.js"></script>
+<script src="js/workspace-admin.js"></script>
+<script src="js/workspace.js"></script>
+
+</body>
+</html>

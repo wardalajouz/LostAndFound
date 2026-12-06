@@ -7,4 +7,7 @@ public sealed record AdminStatsResponse(
     int ResolvedCount,
     IReadOnlyList<CategoryStatsResponse> ByCategory,
     IReadOnlyList<CampusLocationStatsResponse> ByCampusLocation,
-    IReadOnlyList<MonthlyStatsResponse> ByMonth);
+    IReadOnlyList<MonthlyStatsResponse> ByMonth,
+    int HandedToSecurityCount,
+    int UserCount,
+    int ConversationCount);

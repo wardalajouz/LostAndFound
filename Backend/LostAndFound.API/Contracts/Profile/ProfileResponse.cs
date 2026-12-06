@@ -9,4 +9,5 @@ public sealed record ProfileResponse(
     UserType UserType,
     UserRole Role,
     string? AvatarUrl,
+    string? Bio,
     DateTimeOffset CreatedAt);

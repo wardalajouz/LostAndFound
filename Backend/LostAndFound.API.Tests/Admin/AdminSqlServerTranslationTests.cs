@@ -36,10 +36,13 @@ public sealed class AdminSqlServerTranslationTests : IDisposable
 
         AdminStatsResponse stats = await service.GetAsync(CancellationToken.None);
 
-        Assert.Equal(4, _interceptor.Commands.Count);
+        Assert.Equal(6, _interceptor.Commands.Count);
+        Assert.Contains("[HandedToSecurity]", _interceptor.Commands[0]);
         Assert.Contains("GROUP BY [p].[Category]", _interceptor.Commands[1]);
         Assert.Contains("[NameEn]", _interceptor.Commands[2]);
         Assert.Contains("[CreatedAt] >=", _interceptor.Commands[3]);
+        Assert.Contains("[DeletedAt] IS NULL", _interceptor.Commands[4]);
+        Assert.Contains("FROM [Conversations]", _interceptor.Commands[5]);
         Assert.Equal(12, stats.ByMonth.Count);
     }
 

@@ -13,6 +13,10 @@ public sealed record UpdateProfileRequest
 
     public required UserType UserType { get; init; }
 
+    /// <summary>"About Me". Blank clears it.</summary>
+    [StringLength(UserLimits.BioLength)]
+    public string? Bio { get; init; }
+
     /// <summary>Required only when <see cref="Email"/> changes, so a stolen token cannot take over the account.</summary>
     [StringLength(128)]
     public string? CurrentPassword { get; init; }

@@ -34,6 +34,18 @@ public sealed class Post
     /// <summary>Found posts only.</summary>
     public bool HandedToSecurity { get; set; }
 
+    /// <summary>Found posts handed to security only: the office or desk that received the item.</summary>
+    public string? SecurityOffice { get; set; }
+
+    /// <summary>Found posts handed to security only. Campus local date.</summary>
+    public DateOnly? HandoverDate { get; set; }
+
+    /// <summary>Found posts handed to security only. Campus local time.</summary>
+    public TimeOnly? HandoverTime { get; set; }
+
+    /// <summary>Found posts handed to security only. Shown publicly.</summary>
+    public string? PickupInstructions { get; set; }
+
     /// <summary>Found posts only. Never returned publicly.</summary>
     public string? VerificationDetails { get; set; }
 

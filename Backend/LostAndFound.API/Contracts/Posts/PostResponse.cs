@@ -16,6 +16,7 @@ public sealed record PostResponse(
     string? AdditionalLocationDetails,
     DateOnly DateOccurred,
     bool HandedToSecurity,
+    SecurityHandoverResponse? Handover,
     PostStatus Status,
     IReadOnlyList<PostImageResponse> Images,
     UserSummaryResponse Publisher,

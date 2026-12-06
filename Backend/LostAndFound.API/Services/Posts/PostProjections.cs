@@ -30,6 +30,9 @@ internal static class PostProjections
             post.AdditionalLocationDetails,
             post.DateOccurred,
             post.HandedToSecurity,
+            post.HandedToSecurity && post.SecurityOffice != null && post.HandoverDate != null && post.HandoverTime != null
+                ? new SecurityHandoverResponse(post.SecurityOffice, post.HandoverDate.Value, post.HandoverTime.Value, post.PickupInstructions)
+                : null,
             post.Status,
             post.Images
                 .OrderBy(image => image.SortOrder)

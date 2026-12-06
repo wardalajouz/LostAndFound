@@ -13,6 +13,9 @@ public sealed class User : IdentityUser<Guid>
 
     public string? AvatarUrl { get; set; }
 
+    /// <summary>The "About Me" text on the profile page.</summary>
+    public string? Bio { get; set; }
+
     public AccountStatus Status { get; set; } = AccountStatus.Active;
 
     public PreferredLanguage PreferredLanguage { get; set; } = PreferredLanguage.Arabic;

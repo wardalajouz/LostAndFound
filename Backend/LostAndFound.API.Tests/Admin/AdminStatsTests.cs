@@ -36,6 +36,26 @@ public sealed class AdminStatsTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Counts_handovers_accounts_and_conversations()
+    {
+        (string owner, _, _) = await _client.NewAccountAsync();
+        (string finder, _, _) = await _client.NewAccountAsync();
+        (string deletedUser, _, _) = await _client.NewAccountAsync();
+        PostResponse handed = await _client.CreatePostAsync(owner, PostApi.Body(type: "Found", handedToSecurity: true));
+        await _client.CreatePostAsync(owner, PostApi.Body(type: "Found"));
+        PostResponse deletedHanded = await _client.CreatePostAsync(owner, PostApi.Body(type: "Found", handedToSecurity: true));
+        (await _client.SendAsync(HttpMethod.Delete, $"/api/posts/{deletedHanded.Id}", owner)).EnsureSuccessStatusCode();
+        await _client.StartChatOkAsync(finder, handed.Id);
+        (await _client.DeleteAccountAsync(deletedUser, ApiClientExtensions.ValidPassword)).EnsureSuccessStatusCode();
+
+        AdminStatsResponse stats = await _client.AdminStatsAsync(_admin);
+
+        Assert.Equal(1, stats.HandedToSecurityCount);
+        Assert.Equal(3, stats.UserCount); // the seeded admin, the owner and the finder
+        Assert.Equal(1, stats.ConversationCount);
+    }
+
+    [Fact]
     public async Task Months_are_consecutive_and_end_with_the_current_campus_month()
     {
         AdminStatsResponse stats = await _client.AdminStatsAsync(_admin);

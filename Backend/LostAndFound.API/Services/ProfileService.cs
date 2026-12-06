@@ -43,6 +43,7 @@ public sealed class ProfileService(
 
         user.FullName = request.FullName.Trim();
         user.UserType = request.UserType;
+        user.Bio = OptionalText.Normalize(request.Bio);
         user.UserName = email;
 
         // SetEmailAsync also renews the security stamp, which cancels reset links sent to the old address.
@@ -153,7 +154,7 @@ public sealed class ProfileService(
     private async Task<ProfileResponse> ToResponseAsync(User user)
     {
         UserRole role = await userManager.IsInRoleAsync(user, Roles.Admin) ? UserRole.Admin : UserRole.User;
-        return new ProfileResponse(user.Id, user.FullName, user.Email!, user.UserType, role, user.AvatarUrl, user.CreatedAt);
+        return new ProfileResponse(user.Id, user.FullName, user.Email!, user.UserType, role, user.AvatarUrl, user.Bio, user.CreatedAt);
     }
 
     private static UserSettings ToSettings(User user) => new()

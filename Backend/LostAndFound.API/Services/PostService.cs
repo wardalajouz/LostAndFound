@@ -189,6 +189,10 @@ public sealed class PostService(
         post.AdditionalLocationDetails = OptionalText.Normalize(details.AdditionalLocationDetails);
         post.DateOccurred = details.DateOccurred;
         post.HandedToSecurity = found && details.HandedToSecurity;
+        post.SecurityOffice = post.HandedToSecurity ? OptionalText.Normalize(details.SecurityOffice) : null;
+        post.HandoverDate = post.HandedToSecurity ? details.HandoverDate : null;
+        post.HandoverTime = post.HandedToSecurity ? details.HandoverTime : null;
+        post.PickupInstructions = post.HandedToSecurity ? OptionalText.Normalize(details.PickupInstructions) : null;
         post.VerificationDetails = found ? OptionalText.Normalize(details.VerificationDetails) : null;
         post.UpdatedAt = now;
     }

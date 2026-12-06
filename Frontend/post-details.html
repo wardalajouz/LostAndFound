@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Findly lost and found platform for Yarmouk University.">
+  <title>Post Details | Findly</title>
+  <link rel="stylesheet" href="css/public.css">
+</head>
+<body data-page="post-details">
+<div id="app" v-cloak>
+
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="home.html">Findly<span>.</span></a>
+    <nav class="nav-links" :aria-label="t.mainNavigation">
+      <a href="home.html" :aria-current="page === 'home' ? 'page' : null">{{ t.home }}</a>
+      <a href="browse.html" :aria-current="isBrowse ? 'page' : null">{{ t.browse }}</a>
+      <a href="how-it-works.html">{{ t.how }}</a>
+      <a href="about.html">{{ t.about }}</a>
+      <a href="help.html">{{ t.help }}</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+      <template v-if="signedIn">
+        <button class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
+        <a class="btn btn-primary" href="dashboard.html">{{ t.myDashboard }}</a>
+      </template>
+      <template v-else>
+        <a class="btn btn-light" href="login.html">{{ t.login }}</a>
+        <a class="btn btn-primary" href="register.html">{{ t.signup }}</a>
+      </template>
+    </div>
+  </div>
+</header>
+<main>
+
+  <section class="section page-intro">
+    <a href="browse.html">← {{ t.backBrowse }}</a>
+    <h1>{{ t.itemDetails }}</h1>
+  </section>
+  <section class="section">
+    <p v-if="loadState === 'loading'" class="list-status" role="status">{{ t.loading }}</p>
+    <div v-else-if="loadState === 'notFound'" class="empty-card" role="alert">
+      <div class="empty-icon" aria-hidden="true">🔎</div>
+      <h3>{{ t.postNotFound }}</h3>
+      <p>{{ t.postNotFoundText }}</p>
+      <a class="btn btn-light" href="browse.html">{{ t.backBrowse }}</a>
+    </div>
+    <div v-else-if="loadState === 'error'" class="empty-card" role="alert">
+      <h3>{{ t.loadFailed }}</h3>
+      <button class="btn btn-light" type="button" @click="loadPageData">{{ t.tryAgain }}</button>
+    </div>
+    <div v-else class="detail-layout">
+      <div class="gallery">
+        <img v-if="post.images.length" class="gallery-main" :src="apiUrl(post.images[selectedImage].url)"
+          :alt="fill(t.photoOf, { number: selectedImage + 1, item: post.itemName })">
+        <div v-else class="photo-placeholder">📷<span>{{ t.noPhoto }}</span></div>
+        <div v-if="post.images.length > 1" class="gallery-thumbs">
+          <button v-for="(image, index) in post.images" :key="image.id" type="button"
+            :class="{ selected: index === selectedImage }" :aria-pressed="index === selectedImage"
+            :aria-label="fill(t.showPhoto, { number: index + 1 })" @click="selectedImage = index">
+            <img :src="apiUrl(image.url)" alt="">
+          </button>
+        </div>
+      </div>
+      <div class="detail-card">
+        <div class="post-tags">
+          <span class="type-badge" :class="post.type === 'Lost' ? 'lost' : 'found'">{{ kindLabel(post.type) }}</span>
+          <span class="status-badge" :class="{ active: post.status === 'Active' }">{{ post.status === 'Resolved' ? t.resolved : t.active }}</span>
+        </div>
+        <h2>{{ post.itemName }}</h2>
+        <p class="detail-description">{{ post.description }}</p>
+        <dl class="details-grid">
+          <dt>{{ t.category }}</dt><dd>{{ categoryLabel(post.category) }}</dd>
+          <dt>{{ t.color }}</dt><dd>{{ post.color }}</dd>
+          <template v-if="post.brand"><dt>{{ t.brand }}</dt><dd>{{ post.brand }}</dd></template>
+          <dt>{{ t.location }}</dt><dd>{{ post.campusLocation.name }}</dd>
+          <template v-if="post.additionalLocationDetails"><dt>{{ t.locationDetails }}</dt><dd>{{ post.additionalLocationDetails }}</dd></template>
+          <dt>{{ t.date }}</dt><dd>{{ formatDay(post.dateOccurred) }}</dd>
+          <template v-if="post.handedToSecurity"><dt>{{ t.handedToSecurity }}</dt><dd>{{ t.yes }}</dd></template>
+          <template v-if="post.handover">
+            <dt>{{ t.securityOffice }}</dt><dd>{{ post.handover.office }}</dd>
+            <dt>{{ t.handoverTime }}</dt><dd>{{ formatDay(post.handover.date) }} · {{ formatTime(post.handover.time) }}</dd>
+            <template v-if="post.handover.pickupInstructions"><dt>{{ t.pickupInstructions }}</dt><dd class="detail-description">{{ post.handover.pickupInstructions }}</dd></template>
+          </template>
+          <dt>{{ t.postedBy }}</dt><dd>{{ post.publisher.fullName }}</dd>
+        </dl>
+        <button v-if="!isOwnPost" class="btn btn-primary" type="button" :disabled="startingChat" @click="messageOwner">{{ t.messageOwner }}</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><strong>Findly.</strong><p>{{ t.footerText }}</p></div>
+    <nav class="footer-links" :aria-label="t.footerNavigation">
+      <a href="about.html">{{ t.about }}</a>
+      <a href="how-it-works.html">{{ t.how }}</a>
+      <a href="faq.html">FAQ</a>
+      <a href="help.html">{{ t.help }}</a>
+      <a href="contact.html">{{ t.contact }}</a>
+      <a href="privacy.html">{{ t.privacy }}</a>
+      <a href="terms.html">{{ t.terms }}</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="overlay" v-if="dialog" @click.self="dialog = null">
+  <section v-if="dialog === 'login'" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">{{ t.loginRequired }}</h2>
+    <p>{{ t.loginRequiredText }}</p>
+    <div class="button-row">
+      <a class="btn btn-primary" :href="loginLink">{{ t.login }}</a>
+      <a class="btn btn-light" :href="registerLink">{{ t.signup }}</a>
+      <button class="btn btn-light" type="button" @click="dialog = null">{{ t.cancel }}</button>
+    </div>
+  </section>
+  <section v-else class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">{{ t.messageOwner }}</h2>
+    <p>{{ t[dialog] }}</p>
+    <div class="button-row">
+      <button class="btn btn-primary" type="button" @click="dialog = null">{{ t.ok }}</button>
+    </div>
+  </section>
+</div>
+</div>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="js/language.js"></script>
+<script src="js/config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/api.js"></script>
+<script src="js/public.js"></script>
+</body>
+</html>

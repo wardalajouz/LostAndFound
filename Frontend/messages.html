@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Findly Yarmouk University lost and found frontend design.">
+  <title>Messages | Findly</title>
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/workspace.css">
+</head>
+<body data-page="messages">
+<div id="app" v-cloak>
+  <header class="site-header workspace-topbar">
+    <div class="nav-inner">
+      <a class="brand" href="home.html">Findly<span>.</span></a>
+      <nav class="nav-links" :aria-label="language === 'ar' ? 'القائمة الرئيسية' : 'Main navigation'">
+        <a href="home.html">{{ t.home }}</a>
+        <a href="browse.html">{{ t.browse }}</a>
+        <a href="dashboard.html">{{ t.myDashboard }}</a>
+        <a v-if="isAdmin" href="admin-dashboard.html">{{ t.security }}</a>
+
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+        <button v-if="signedIn" class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
+        <a v-else class="btn btn-primary" href="login.html">{{ t.login }}</a>
+      </div>
+    </div>
+  </header>
+  <div class="workspace-shell">
+    <aside class="workspace-sidebar">
+      <p class="sidebar-title">{{ language === 'ar' ? "حسابي" : "MY FINDLY" }}</p>
+      <a href="dashboard.html" :class="{ active: page === 'dashboard' }">{{ language === "ar" ? "لوحة المستخدم" : "Dashboard" }}</a>
+      <a href="my-items.html" :class="{ active: page === 'my-items' }">{{ language === "ar" ? "بلاغاتي" : "My Items" }}</a>
+      <a href="messages.html" :class="{ active: page === 'messages' }">{{ language === "ar" ? "المحادثات" : "Messages" }}</a>
+      <a href="notifications.html" :class="{ active: page === 'notifications' }">{{ language === "ar" ? "الإشعارات" : "Notifications" }}</a>
+      <a href="profile.html" :class="{ active: page === 'profile' }">{{ language === "ar" ? "الملف الشخصي" : "Profile" }}</a>
+      <a href="settings.html" :class="{ active: page === 'settings' }">{{ language === "ar" ? "الإعدادات" : "Settings" }}</a>
+      <div class="sidebar-foot">
+
+        <p v-if="signedInName">{{ fill(t.signedInAs, { name: signedInName }) }}</p>
+      </div>
+    </aside>
+    <main class="workspace-main">
+      <div class="workspace-heading">
+        <div><p class="eyebrow">YARMOUK UNIVERSITY · FINDLY</p><h1>{{ language === 'ar' ? "المحادثات" : "Messages" }}</h1><p>{{ language === 'ar' ? "تواصلي مع أصحاب البلاغات ضمن محادثة خاصة." : "Contact report owners in a private conversation." }}</p></div>
+      </div>
+      <section class="chat-shell panel">
+ <aside class="chat-list"><div class="panel-head"><h2>{{ t.inbox }}</h2></div><input v-model.trim="conversationSearch" class="field-control" type="search" :placeholder="t.searchChats">
+ <div v-if="filteredConversations.length" class="chat-scroll"><button class="conversation" v-for="c in filteredConversations" :key="c.id" :class="{active: activeConversation === c.id}" @click="activeConversation = c.id" type="button"><span class="avatar">{{ c.initials }}</span><span><strong>{{ language === 'ar' ? c.arName : c.name }}</strong><small>{{ language === 'ar' ? c.arItem : c.item }}</small></span><span class="chat-time">{{ c.time }}</span></button></div>
+ <div v-else class="compact-empty">{{ t.conversationsLater }}</div>
+ </aside><div class="chat-content" v-if="chosenConversation"><div class="chat-header"><span class="avatar">{{ chosenConversation.initials }}</span><div><strong>{{ language === 'ar' ? chosenConversation.arName : chosenConversation.name }}</strong><p><a :href="'post-details.html?id=' + encodeURIComponent(chosenConversation.postId)" :title="t.openItem">{{ language === 'ar' ? chosenConversation.arItem : chosenConversation.item }}</a></p></div></div>
+ <div class="bubble-list" aria-live="polite"><p v-if="!chosenMessages.length" class="compact-empty">{{ t.noMessagesYet }}</p><div v-for="m in chosenMessages" :key="m.id" class="message-bubble" :class="{mine:m.mine}"><p>{{ language === 'ar' && m.arText ? m.arText : m.text }}</p><span>{{ m.time }}</span></div></div>
+ <form class="chat-compose" @submit.prevent="sendMessage"><input v-model.trim="messageDraft" :placeholder="t.typeMessage" maxlength="500" :aria-label="t.typeMessage"><button class="btn btn-primary" type="submit" :disabled="sending || !messageDraft">{{ t.send }}</button></form><p class="tiny-note" v-if="notice" role="alert">{{ notice }}</p>
+ </div><div v-else class="chat-content chat-empty">💬<h3>{{ t.selectConversation }}</h3><p>{{ t.conversationsLater }}</p></div>
+</section>
+    </main>
+  </div>
+  <div class="action-modal-backdrop" v-if="modalAction" @click.self="closeAction"><section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="shared-action-title"><h2 id="shared-action-title">{{ t[modalAction + 'Title'] }}</h2><p v-if="modalItem"><strong>{{ modalItem.name }}</strong></p><p>{{ t[modalAction + 'Text'] }}</p>
+    <template v-if="modalNeedsReason"><label class="user-manage-label" for="modal-reason">{{ t.actionReason }}</label><textarea id="modal-reason" class="field-control user-manage-reason" rows="3" maxlength="500" v-model.trim="modalReason" :placeholder="t.actionReasonHint"></textarea></template>
+    <template v-if="modalAction === 'deleteAccount'"><label class="user-manage-label" for="modal-password">{{ t.passwordToConfirm }}</label><input id="modal-password" class="field-control" type="password" autocomplete="current-password" v-model="modalPassword"></template>
+    <p v-if="modalError" class="user-manage-error" role="alert">{{ fill(t[modalError], { seconds: 30 }) }}</p>
+    <div class="button-row user-manage-buttons"><button class="btn" :class="modalDanger ? 'btn-light danger-button' : 'btn-primary'" type="button" :disabled="busy" @click="confirmAction">{{ t[modalAction + 'Confirm'] }}</button><button class="btn btn-light" type="button" @click="closeAction">{{ t.cancel }}</button></div></section></div>
+  <footer class="footer workspace-footer"><div class="footer-inner"><div><strong>Findly.</strong><p>{{ t.footerText }}</p></div><nav class="footer-links"><a href="home.html">{{ t.home }}</a><a href="help.html">{{ t.help }}</a><a href="privacy.html">{{ t.privacy }}</a><a href="terms.html">{{ t.terms }}</a></nav></div></footer>
+</div>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="js/language.js"></script>
+<script src="js/config.js"></script>
+<script src="js/session.js"></script>
+<script src="js/api.js"></script>
+<script src="js/workspace-text.js"></script>
+<script src="js/workspace-user.js"></script>
+<script src="js/workspace-admin.js"></script>
+<script src="js/workspace.js"></script>
+
+</body>
+</html>

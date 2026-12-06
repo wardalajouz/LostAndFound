@@ -64,7 +64,21 @@ public sealed class SqlServerTranslationTests : IDisposable
 
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetByIdAsync(Guid.NewGuid(), CancellationToken.None));
 
-        Assert.Single(_interceptor.Commands);
+        string select = Assert.Single(_interceptor.Commands);
+        Assert.Contains("[SecurityOffice]", select);
+        Assert.Contains("[HandoverTime]", select);
+        Assert.DoesNotContain("[VerificationDetails]", select);
+    }
+
+    [Fact]
+    public async Task Public_stats_translate_to_sql_server()
+    {
+        var service = new PublicStatsService(_db);
+
+        var stats = await service.GetAsync(CancellationToken.None);
+
+        Assert.Equal(new LostAndFound.Api.Contracts.Stats.PublicStatsResponse(0, 0), stats);
+        Assert.Contains("[Visibility]", Assert.Single(_interceptor.Commands));
     }
 
     [Fact]

@@ -10,8 +10,8 @@ public static class ProfileApi
 
     public static Task<HttpResponseMessage> UpdateProfileAsync(
         this HttpClient client, string token, string email, string? currentPassword = null,
-        string fullName = "Ward Alajouz", string userType = "Student") =>
-        client.SendAsync(HttpMethod.Put, "/api/users/me", token, new { fullName, email, userType, currentPassword });
+        string fullName = "Ward Alajouz", string userType = "Student", string? bio = null) =>
+        client.SendAsync(HttpMethod.Put, "/api/users/me", token, new { fullName, email, userType, currentPassword, bio });
 
     public static Task<HttpResponseMessage> ChangePasswordAsync(
         this HttpClient client, string token, string currentPassword, string newPassword, string? confirm = null) =>
