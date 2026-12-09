@@ -343,7 +343,7 @@ const PostCard = {
 };
 
 Vue.createApp({
-  components: { PostCard },
+  components: { PostCard, NavShortcuts },
   data() {
     return {
       page: document.body.dataset.page,

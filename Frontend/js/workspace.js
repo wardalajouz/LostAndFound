@@ -26,6 +26,7 @@ function workspaceErrorKey(error, fallbackKey) {
 }
 
 Vue.createApp({
+  components: { NavShortcuts },
   mixins: [
     dashboardPage, messagesPage, notificationsPage, profilePage, settingsPage,
     adminDashboardPage, adminPostsPage, adminUsersPage, adminCasesPage, adminHandoversPage, adminStatsPage

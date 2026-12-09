@@ -22,6 +22,7 @@
       </nav>
       <div class="nav-actions">
         <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+        <nav-shortcuts v-if="signedIn" :language="language" :chat-list="conversations"></nav-shortcuts>
         <button v-if="signedIn" class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
         <a v-else class="btn btn-primary" href="login.html">{{ t.login }}</a>
       </div>
@@ -47,7 +48,7 @@
       </div>
       <section class="chat-shell panel">
  <aside class="chat-list"><div class="panel-head"><h2>{{ t.inbox }}</h2></div><input v-model.trim="conversationSearch" class="field-control" type="search" :placeholder="t.searchChats">
- <div v-if="filteredConversations.length" class="chat-scroll"><button class="conversation" v-for="c in filteredConversations" :key="c.id" :class="{active: activeConversation === c.id}" @click="activeConversation = c.id" type="button"><span class="avatar">{{ c.initials }}</span><span><strong>{{ language === 'ar' ? c.arName : c.name }}</strong><small>{{ language === 'ar' ? c.arItem : c.item }}</small></span><span class="chat-time">{{ c.time }}</span></button></div>
+ <div v-if="filteredConversations.length" class="chat-scroll"><button class="conversation" v-for="c in filteredConversations" :key="c.id" :class="{active: activeConversation === c.id}" @click="activeConversation = c.id" type="button"><span class="avatar">{{ c.initials }}</span><span><strong>{{ language === 'ar' ? c.arName : c.name }}</strong><small>{{ language === 'ar' ? c.arItem : c.item }}</small></span><span class="chat-meta"><span class="chat-time">{{ c.time }}</span><span v-if="c.unreadCount > 0" class="unread-dot" :title="t.unread" :aria-label="t.unread"></span></span></button></div>
  <div v-else class="compact-empty">{{ t.conversationsLater }}</div>
  </aside><div class="chat-content" v-if="chosenConversation"><div class="chat-header"><span class="avatar">{{ chosenConversation.initials }}</span><div><strong>{{ language === 'ar' ? chosenConversation.arName : chosenConversation.name }}</strong><p><a :href="'post-details.html?id=' + encodeURIComponent(chosenConversation.postId)" :title="t.openItem">{{ language === 'ar' ? chosenConversation.arItem : chosenConversation.item }}</a></p></div></div>
  <div class="bubble-list" aria-live="polite"><p v-if="!chosenMessages.length" class="compact-empty">{{ t.noMessagesYet }}</p><div v-for="m in chosenMessages" :key="m.id" class="message-bubble" :class="{mine:m.mine}"><p>{{ language === 'ar' && m.arText ? m.arText : m.text }}</p><span>{{ m.time }}</span></div></div>
@@ -68,6 +69,7 @@
 <script src="js/config.js"></script>
 <script src="js/session.js"></script>
 <script src="js/api.js"></script>
+  <script src="js/nav-shortcuts.js"></script>
 <script src="js/workspace-text.js"></script>
 <script src="js/workspace-user.js"></script>
 <script src="js/workspace-admin.js"></script>
