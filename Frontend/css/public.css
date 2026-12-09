@@ -170,3 +170,7 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: bold;
   border-radius: 12px;
 }
+
+/* Contact Support: mark only invalid fields. */
+.contact-card [aria-invalid="true"]{border-color:#b42318}
+.contact-field-error{color:#9c2525;font-size:13px;margin:5px 0 0}

@@ -190,6 +190,7 @@ Vue.createApp({
   },
   computed: {
     t() { return reportWords[this.language]; },
+    isAdmin() { return isSignedInAdmin(); },
     pageTitle() {
       if (this.page === "create-lost") return "createLostTitle";
       if (this.page === "create-found") return "createFoundTitle";

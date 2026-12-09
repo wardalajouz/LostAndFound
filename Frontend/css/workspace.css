@@ -162,3 +162,7 @@
   background: #2563eb;
   border-radius: 50%;
 }
+
+/* Password visibility on the Settings page. */
+.panel form label.password-visibility{display:flex;align-items:center;gap:8px;cursor:pointer}
+.password-visibility input{accent-color:#2563eb;width:17px;height:17px;margin:0}

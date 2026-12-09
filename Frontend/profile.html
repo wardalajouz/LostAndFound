@@ -33,6 +33,7 @@
       <p class="sidebar-title">{{ language === 'ar' ? "حسابي" : "MY FINDLY" }}</p>
       <a href="dashboard.html" :class="{ active: page === 'dashboard' }">{{ language === "ar" ? "لوحة المستخدم" : "Dashboard" }}</a>
       <a href="my-items.html" :class="{ active: page === 'my-items' }">{{ language === "ar" ? "بلاغاتي" : "My Items" }}</a>
+      <a v-if="!isAdmin" href="ai-matches.html" :class="{ active: page === 'ai-matches' }" :aria-current="page === 'ai-matches' ? 'page' : null">✨ {{ language === "ar" ? "المطابقات الذكية" : "Smart Matches" }}</a>
       <a href="messages.html" :class="{ active: page === 'messages' }">{{ language === "ar" ? "المحادثات" : "Messages" }}</a>
       <a href="notifications.html" :class="{ active: page === 'notifications' }">{{ language === "ar" ? "الإشعارات" : "Notifications" }}</a>
       <a href="profile.html" :class="{ active: page === 'profile' }">{{ language === "ar" ? "الملف الشخصي" : "Profile" }}</a>

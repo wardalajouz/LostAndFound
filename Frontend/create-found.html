@@ -7,6 +7,7 @@
   <title>Create Found Report | Findly</title>
   <link rel="stylesheet" href="css/public.css">
   <link rel="stylesheet" href="css/reports.css">
+  <link rel="stylesheet" href="css/ai-design.css">
 </head>
 <body data-page="create-found">
 <div id="app" v-cloak>
@@ -85,7 +86,11 @@
         <input id="additionalLocationDetails" maxlength="300" v-model.trim="form.additionalLocationDetails" :placeholder="t.additionalLocationHint">
       </div>
       <div class="field">
-        <label for="description">{{ t.description }} <span class="required">*</span></label>
+        <div class="ai-field-heading">
+          <label for="description">{{ t.description }} <span class="required">*</span></label>
+          <button class="btn btn-light ai-description-button" type="button" disabled aria-describedby="ai-description-note">✨ {{ language === 'ar' ? 'توليد الوصف' : 'Generate Description' }}</button>
+        </div>
+        <p id="ai-description-note" class="helper ai-feature-note">{{ language === 'ar' ? 'توليد وصف من الصورة سيكون متاحاً بعد ربط الذكاء الاصطناعي. يمكنك كتابة الوصف يدوياً الآن.' : 'Generate a description from an uploaded photo once AI is connected. You can write your description manually now.' }}</p>
         <textarea id="description" rows="5" maxlength="2000" v-model.trim="form.description" :placeholder="t.descriptionHint"></textarea>
         <p class="helper">{{ t.descriptionLength }}</p>
       </div>

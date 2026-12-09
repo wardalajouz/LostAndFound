@@ -261,7 +261,7 @@ const profilePage = {
 // The page's switches map to the account's notification settings and are saved as soon as they change.
 const settingsPage = {
   data() {
-    return { settingsLoaded: false, settingsStatus: "" };
+    return { settingsLoaded: false, settingsStatus: "", showPasswords: false };
   },
   watch: {
     preferences: {
@@ -306,6 +306,7 @@ const settingsPage = {
       try {
         await findlyApi.changePassword({ currentPassword: pw.current, newPassword: pw.newPassword, confirmNewPassword: pw.confirm });
         this.password = { current: "", newPassword: "", confirm: "" };
+        this.showPasswords = false;
         this.showNotice("passwordChanged");
       } catch (error) {
         const key = error instanceof ApiError && error.hasFieldError("CurrentPassword") ? "wrongPassword"

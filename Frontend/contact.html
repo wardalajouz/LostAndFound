@@ -38,15 +38,19 @@
 
   <section class="section page-intro"><h1>{{ t.contactTitle }}</h1><p>{{ t.contactLead }}</p></section>
   <section class="section">
-    <form class="contact-card" @submit.prevent="checkContact">
+    <form class="contact-card" novalidate @submit.prevent="checkContact">
       <label for="fullName">{{ t.fullName }}</label>
-      <input id="fullName" v-model.trim="contactForm.fullName" autocomplete="name" required minlength="2" maxlength="100">
+      <input id="fullName" v-model.trim="contactForm.fullName" @input="contactFieldChanged('fullName')" :aria-invalid="!!contactFieldErrors.fullName" :aria-describedby="contactFieldErrors.fullName ? 'fullName-error' : null" autocomplete="name" required minlength="2" maxlength="100">
+      <p v-if="contactFieldErrors.fullName" id="fullName-error" class="contact-field-error" role="alert">{{ t[contactFieldErrors.fullName] }}</p>
       <label for="email">{{ t.email }}</label>
-      <input id="email" type="email" v-model.trim="contactForm.email" autocomplete="email" required maxlength="256">
+      <input id="email" type="email" v-model.trim="contactForm.email" @input="contactFieldChanged('email')" :aria-invalid="!!contactFieldErrors.email" :aria-describedby="contactFieldErrors.email ? 'email-error' : null" ref="contactEmail" autocomplete="email" required maxlength="256">
+      <p v-if="contactFieldErrors.email" id="email-error" class="contact-field-error" role="alert">{{ t[contactFieldErrors.email] }}</p>
       <label for="subject">{{ t.subject }}</label>
-      <input id="subject" v-model.trim="contactForm.subject" required minlength="3" maxlength="150">
+      <input id="subject" v-model.trim="contactForm.subject" @input="contactFieldChanged('subject')" :aria-invalid="!!contactFieldErrors.subject" :aria-describedby="contactFieldErrors.subject ? 'subject-error' : null" required minlength="3" maxlength="150">
+      <p v-if="contactFieldErrors.subject" id="subject-error" class="contact-field-error" role="alert">{{ t[contactFieldErrors.subject] }}</p>
       <label for="message">{{ t.message }}</label>
-      <textarea id="message" v-model.trim="contactForm.message" required minlength="10" maxlength="4000" rows="5"></textarea>
+      <textarea id="message" v-model.trim="contactForm.message" @input="contactFieldChanged('message')" :aria-invalid="!!contactFieldErrors.message" :aria-describedby="contactFieldErrors.message ? 'message-error' : null" required minlength="10" maxlength="4000" rows="5"></textarea>
+      <p v-if="contactFieldErrors.message" id="message-error" class="contact-field-error" role="alert">{{ t[contactFieldErrors.message] }}</p>
       <button class="btn btn-primary" type="submit" :disabled="contactBusy">{{ t.send }}</button>
       <p v-if="contactError" class="feedback error" role="alert">{{ contactErrorText }}</p>
       <p v-if="contactNotice" class="feedback" role="status">{{ t[contactNotice] }}</p>

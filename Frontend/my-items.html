@@ -79,6 +79,7 @@
               <a class="btn btn-light" :href="'post-details.html?id=' + encodeURIComponent(post.id)">{{ t.viewDetails }}</a>
               <template v-if="post.status === 'Active'">
                 <a class="btn btn-light" :href="'edit-post.html?id=' + encodeURIComponent(post.id)">{{ t.edit }}</a>
+                <a v-if="!isAdmin" class="btn btn-light" :href="'ai-matches.html?report=' + encodeURIComponent(post.id)">✨ {{ language === 'ar' ? 'البحث عن مطابقات' : 'Find Matches' }}</a>
                 <button type="button" class="btn btn-light" @click="openAction('resolve', post)">{{ t.markResolved }}</button>
               </template>
               <button type="button" class="btn btn-light danger-button" @click="openAction('delete', post)">{{ t.delete }}</button>
