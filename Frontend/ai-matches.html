@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Findly Yarmouk University lost and found frontend design.">
-  <title>AI Features | Findly</title>
+  <title>Smart Matches | Findly</title>
   <link rel="stylesheet" href="css/public.css">
   <link rel="stylesheet" href="css/workspace.css">
+  <link rel="stylesheet" href="css/ai-design.css">
 </head>
 <body data-page="ai-matches">
 <div id="app" v-cloak>
@@ -22,6 +23,7 @@
       </nav>
       <div class="nav-actions">
         <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+        <nav-shortcuts v-if="signedIn" :language="language"></nav-shortcuts>
         <button v-if="signedIn" class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
         <a v-else class="btn btn-primary" href="login.html">{{ t.login }}</a>
       </div>
@@ -29,23 +31,75 @@
   </header>
   <div class="workspace-shell">
     <aside class="workspace-sidebar">
-      <p class="sidebar-title">{{ language === 'ar' ? "Findly" : "FINDLY" }}</p>
-      <a href="home.html" :class="{ active: page === 'home' }">{{ language === "ar" ? "الرئيسية" : "Home" }}</a>
-      <a href="browse.html" :class="{ active: page === 'browse' }">{{ language === "ar" ? "التصفح" : "Browse" }}</a>
-      <a href="ai-matches.html" :class="{ active: page === 'ai-matches' }">{{ language === "ar" ? "ميزات AI" : "AI UI" }}</a>
-      <a href="terms.html" :class="{ active: page === 'terms' }">{{ language === "ar" ? "الشروط" : "Terms" }}</a>
-      <a href="privacy.html" :class="{ active: page === 'privacy' }">{{ language === "ar" ? "الخصوصية" : "Privacy" }}</a>
+      <p class="sidebar-title">{{ language === 'ar' ? "حسابي" : "MY FINDLY" }}</p>
+      <a href="dashboard.html" :class="{ active: page === 'dashboard' }">{{ language === "ar" ? "لوحة المستخدم" : "Dashboard" }}</a>
+      <a href="my-items.html" :class="{ active: page === 'my-items' }">{{ language === "ar" ? "بلاغاتي" : "My Items" }}</a>
+      <a v-if="!isAdmin" href="ai-matches.html" :class="{ active: page === 'ai-matches' }" :aria-current="page === 'ai-matches' ? 'page' : null">✨ {{ language === "ar" ? "المطابقات الذكية" : "Smart Matches" }}</a>
+      <a href="messages.html" :class="{ active: page === 'messages' }">{{ language === "ar" ? "المحادثات" : "Messages" }}</a>
+      <a href="notifications.html" :class="{ active: page === 'notifications' }">{{ language === "ar" ? "الإشعارات" : "Notifications" }}</a>
+      <a href="profile.html" :class="{ active: page === 'profile' }">{{ language === "ar" ? "الملف الشخصي" : "Profile" }}</a>
+      <a href="settings.html" :class="{ active: page === 'settings' }">{{ language === "ar" ? "الإعدادات" : "Settings" }}</a>
       <div class="sidebar-foot">
 
         <p v-if="signedInName">{{ fill(t.signedInAs, { name: signedInName }) }}</p>
       </div>
     </aside>
-    <main class="workspace-main">
+    <main v-if="signedIn && !isAdmin" class="workspace-main smart-matches-page">
       <div class="workspace-heading">
-        <div><p class="eyebrow">YARMOUK UNIVERSITY · FINDLY</p><h1>{{ language === 'ar' ? "ميزات الذكاء الاصطناعي" : "AI Features" }}</h1><p>{{ language === 'ar' ? "واجهات مستقبلية للأوصاف والمطابقة الذكية." : "Future smart descriptions and matching interfaces." }}</p></div>
-        <span class="soft-label">{{ t.uiChip }}</span>
+        <div>
+          <p class="eyebrow">YARMOUK UNIVERSITY · FINDLY</p>
+          <h1>{{ t.smartMatchesTitle }}</h1>
+          <p>{{ t.smartMatchesLead }}</p>
+        </div>
+        <span class="soft-label">{{ t.aiComingSoon }}</span>
       </div>
-      <section class="panel-grid two"><div class="panel ai-feature"><span class="feature-emoji">✨</span><h2>{{ t.generateDescription }}</h2><p>{{ t.aiDescriptionText }}</p><label>{{ t.itemNotes }}<textarea class="field-control" v-model="aiNotes" rows="3" :placeholder="t.itemNotes"></textarea></label><button class="btn btn-primary" type="button" @click="showAiNotice">{{ t.previewGenerate }}</button></div><div class="panel ai-feature"><span class="feature-emoji">🔎</span><h2>{{ t.smartMatching }}</h2><p>{{ t.aiMatchingText }}</p><label>{{ t.imagePreview }}<input type="file" class="field-control" accept="image/*" disabled></label><p class="tiny-note">{{ t.aiUnavailable }}</p></div></section><section class="panel"><h2>{{ t.smartAlerts }}</h2><p>{{ t.aiAlertsText }}</p><div class="placeholder-block"><span class="placeholder-symbol">🤖</span><p>{{ t.aiUnavailable }}</p></div></section><p class="form-note" v-if="notice">{{ notice }}</p>
+      <section class="panel" aria-labelledby="match-report-heading">
+        <h2 id="match-report-heading">{{ t.selectMatchReport }}</h2>
+        <p v-if="loadState === 'loading'" role="status">{{ t.loading }}</p>
+        <div v-else-if="loadState === 'error'" role="alert">
+          <p>{{ t.loadFailed }}</p>
+          <button type="button" class="btn btn-light" @click="loadPage">{{ t.tryAgain }}</button>
+        </div>
+        <div v-else-if="!matchReports.length" class="placeholder-block">
+          <h3>{{ t.noActiveMatchReports }}</h3>
+          <p>{{ t.createMatchReportHint }}</p>
+          <div class="button-row">
+            <a class="btn btn-light" href="create-lost.html">{{ t.reportLost }}</a>
+            <a class="btn btn-light" href="create-found.html">{{ t.reportFound }}</a>
+          </div>
+        </div>
+        <div v-else>
+          <label for="match-report">{{ t.selectMatchReport }}</label>
+          <select id="match-report" class="field-control" v-model="selectedMatchReport" @change="matchResults = []">
+            <option value="">{{ t.chooseMatchReport }}</option>
+            <option v-for="report in matchReports" :key="report.id" :value="report.id">{{ report.itemName }} — {{ report.type === 'Lost' ? t.lost : t.found }}</option>
+          </select>
+          <p v-if="selectedMatchReport" class="tiny-note">{{ t.oppositeMatchHint }}</p>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="match-results-heading">
+        <div class="panel-head"><h2 id="match-results-heading">{{ t.potentialMatches }}</h2></div>
+        <!-- Reserved presentation for real model results. No sample scores, AI requests or generated results. -->
+        <div v-if="matchResults.length" class="smart-match-list">
+          <article v-for="match in matchResults" :key="match.id" class="smart-match-card">
+            <img v-if="match.imageUrl" :src="match.imageUrl" class="smart-match-photo" alt="" loading="lazy">
+            <div v-else class="smart-match-photo smart-match-placeholder" aria-hidden="true">📷</div>
+            <div class="smart-match-body">
+              <h3>{{ match.itemName }}</h3>
+              <p>{{ match.type === 'Lost' ? t.lost : t.found }} · {{ match.location }}</p>
+              <p v-if="Number.isFinite(match.score) && match.score >= 0 && match.score <= 100"><strong>{{ t.similarityLabel }}: {{ match.score }}%</strong></p>
+              <progress v-if="Number.isFinite(match.score) && match.score >= 0 && match.score <= 100" :value="match.score" max="100" :aria-label="t.similarityLabel"></progress>
+              <a class="btn btn-light" :href="'post-details.html?id=' + encodeURIComponent(match.id)">{{ language === 'ar' ? 'عرض التفاصيل' : 'View Details' }}</a>
+            </div>
+          </article>
+          <p class="tiny-note">{{ t.similarityDisclaimer }}</p>
+        </div>
+        <div v-else class="placeholder-block" role="status">
+          <div class="placeholder-symbol" aria-hidden="true">✨</div>
+          <h3>{{ t.aiComingSoon }}</h3>
+          <p>{{ t.matchServiceUnavailable }}</p>
+        </div>
+      </section>
     </main>
   </div>
   <div class="action-modal-backdrop" v-if="modalAction" @click.self="closeAction"><section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="shared-action-title"><h2 id="shared-action-title">{{ t[modalAction + 'Title'] }}</h2><p v-if="modalItem"><strong>{{ modalItem.name }}</strong></p><p>{{ t[modalAction + 'Text'] }}</p>
@@ -60,6 +114,7 @@
 <script src="js/config.js"></script>
 <script src="js/session.js"></script>
 <script src="js/api.js"></script>
+  <script src="js/nav-shortcuts.js"></script>
 <script src="js/workspace-text.js"></script>
 <script src="js/workspace-user.js"></script>
 <script src="js/workspace-admin.js"></script>

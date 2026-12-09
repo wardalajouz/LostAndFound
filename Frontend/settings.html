@@ -22,6 +22,7 @@
       </nav>
       <div class="nav-actions">
         <button class="btn btn-light" type="button" @click="toggleLanguage">{{ language === 'en' ? 'عربي' : 'English' }}</button>
+        <nav-shortcuts v-if="signedIn" :language="language"></nav-shortcuts>
         <button v-if="signedIn" class="btn btn-light" type="button" @click="logOut">{{ t.logout }}</button>
         <a v-else class="btn btn-primary" href="login.html">{{ t.login }}</a>
       </div>
@@ -32,6 +33,7 @@
       <p class="sidebar-title">{{ language === 'ar' ? "حسابي" : "MY FINDLY" }}</p>
       <a href="dashboard.html" :class="{ active: page === 'dashboard' }">{{ language === "ar" ? "لوحة المستخدم" : "Dashboard" }}</a>
       <a href="my-items.html" :class="{ active: page === 'my-items' }">{{ language === "ar" ? "بلاغاتي" : "My Items" }}</a>
+      <a v-if="!isAdmin" href="ai-matches.html" :class="{ active: page === 'ai-matches' }" :aria-current="page === 'ai-matches' ? 'page' : null">✨ {{ language === "ar" ? "المطابقات الذكية" : "Smart Matches" }}</a>
       <a href="messages.html" :class="{ active: page === 'messages' }">{{ language === "ar" ? "المحادثات" : "Messages" }}</a>
       <a href="notifications.html" :class="{ active: page === 'notifications' }">{{ language === "ar" ? "الإشعارات" : "Notifications" }}</a>
       <a href="profile.html" :class="{ active: page === 'profile' }">{{ language === "ar" ? "الملف الشخصي" : "Profile" }}</a>
@@ -46,7 +48,7 @@
         <div><p class="eyebrow">YARMOUK UNIVERSITY · FINDLY</p><h1>{{ language === 'ar' ? "الإعدادات" : "Settings" }}</h1><p>{{ language === 'ar' ? "تحكّمي بالتفضيلات وكلمة المرور." : "Manage your preferences and password." }}</p></div>
       </div>
       <div class="panel-grid two"><section class="panel"><h2>{{ t.preferences }}</h2><div class="stack settings-checks"><label><input type="checkbox" v-model="preferences.emailNotifications"> {{ t.emailNotifications }}</label><label><input type="checkbox" v-model="preferences.chatNotifications"> {{ t.chatNotifications }}</label><label><input type="checkbox" v-model="preferences.matchAlerts"> {{ t.matchAlerts }}</label></div><div class="settings-language"><p>{{ t.language }}</p><button class="btn btn-light" @click="toggleLanguage" type="button">{{ language === 'en' ? 'العربية' : 'English' }}</button></div><p class="tiny-note" role="status">{{ settingsStatus ? fill(t[settingsStatus], { seconds: 30 }) : t.settingsNotSaved }}</p></section>
-<section class="panel"><h2>{{ t.changePassword }}</h2><form @submit.prevent="checkPassword" class="stack"><label>{{ t.currentPassword }}<input class="field-control" type="password" v-model="password.current" autocomplete="current-password"></label><label>{{ t.newPassword }}<input class="field-control" type="password" v-model="password.newPassword" autocomplete="new-password"></label><label>{{ t.confirmPassword }}<input class="field-control" type="password" v-model="password.confirm" autocomplete="new-password"></label><button class="btn btn-primary" type="submit">{{ t.changePassword }}</button></form><p class="form-note" v-if="notice" role="status">{{ notice }}</p></section></div>
+<section class="panel"><h2>{{ t.changePassword }}</h2><form @submit.prevent="checkPassword" class="stack"><label>{{ t.currentPassword }}<input class="field-control" :type="showPasswords ? 'text' : 'password'" v-model="password.current" autocomplete="current-password"></label><label>{{ t.newPassword }}<input class="field-control" :type="showPasswords ? 'text' : 'password'" v-model="password.newPassword" autocomplete="new-password"></label><label>{{ t.confirmPassword }}<input class="field-control" :type="showPasswords ? 'text' : 'password'" v-model="password.confirm" autocomplete="new-password"></label><label class="password-visibility"><input type="checkbox" v-model="showPasswords"> {{ t.showPasswords }}</label><button class="btn btn-primary" type="submit">{{ t.changePassword }}</button></form><p class="form-note" v-if="notice" role="status">{{ notice }}</p></section></div>
 <section class="panel danger-panel"><h2>{{ t.accountActions }}</h2><p>{{ t.accountActionsHint }}</p><div class="button-row"><button type="button" class="btn btn-light" @click="openAction('logout')">{{ t.logout }}</button><button type="button" class="btn btn-light danger-button" @click="openAction('deleteAccount')">{{ t.deleteAccount }}</button></div></section>
     </main>
   </div>
@@ -62,6 +64,7 @@
 <script src="js/config.js"></script>
 <script src="js/session.js"></script>
 <script src="js/api.js"></script>
+  <script src="js/nav-shortcuts.js"></script>
 <script src="js/workspace-text.js"></script>
 <script src="js/workspace-user.js"></script>
 <script src="js/workspace-admin.js"></script>

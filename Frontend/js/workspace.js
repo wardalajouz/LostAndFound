@@ -5,6 +5,7 @@
 // What each page loads and who may open it.
 const workspacePages = {
   dashboard: { load: "loadDashboard", signIn: true },
+  "ai-matches": { load: "loadSmartMatchReports", signIn: true, userOnly: true },
   messages: { load: "loadMessages", signIn: true },
   notifications: { load: "loadNotifications", signIn: true },
   profile: { load: "loadProfile", signIn: true },
@@ -26,6 +27,7 @@ function workspaceErrorKey(error, fallbackKey) {
 }
 
 Vue.createApp({
+  components: { NavShortcuts },
   mixins: [
     dashboardPage, messagesPage, notificationsPage, profilePage, settingsPage,
     adminDashboardPage, adminPostsPage, adminUsersPage, adminCasesPage, adminHandoversPage, adminStatsPage
@@ -63,6 +65,9 @@ Vue.createApp({
       userFilter: "All",
       selectedHandover: null,
       aiNotes: "",
+      matchReports: [],
+      selectedMatchReport: "",
+      matchResults: [], // Empty until the AI service is integrated.
       // A dictionary key and its {placeholders}, so the message follows a language change.
       noticeKey: "",
       noticeValues: {},
@@ -105,7 +110,7 @@ Vue.createApp({
     this.updateLanguage();
     const access = workspacePages[this.page] || {};
     if ((access.signIn || access.admin) && !requireSignIn()) return;
-    if (access.admin && !this.isAdmin) {
+    if ((access.admin && !this.isAdmin) || (access.userOnly && this.isAdmin)) {
       window.location.replace("access-denied.html");
       return;
     }
@@ -138,6 +143,16 @@ Vue.createApp({
         if (token !== this.loadToken || this.handleSignedOut(error) || this.handleForbidden(error)) return;
         this.loadState = "error";
       }
+    },
+    // Smart Matches only: select an existing active report. No AI request is sent yet.
+    async loadSmartMatchReports() {
+      const token = this.loadToken;
+      const reports = await fetchAllPages(paging => findlyApi.myPosts({ ...paging, status: "Active", sort: "Newest" }));
+      if (token !== this.loadToken) return;
+      this.matchReports = reports.filter(report => report.status === "Active");
+      const requested = this.selectedMatchReport || new URLSearchParams(window.location.search).get("report");
+      this.selectedMatchReport = this.matchReports.some(report => report.id === requested) ? requested : "";
+      this.matchResults = [];
     },
     async loadSignedInName() {
       try {
