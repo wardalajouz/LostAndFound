@@ -1,3 +1,4 @@
+using LostAndFound.Api.Ai;
 using LostAndFound.Api.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -16,6 +17,7 @@ internal sealed class PostConfiguration : IEntityTypeConfiguration<Post>
         builder.Property(p => p.VerificationDetails).HasMaxLength(1000);
         builder.Property(p => p.SecurityOffice).HasMaxLength(100);
         builder.Property(p => p.PickupInstructions).HasMaxLength(500);
+        builder.Property(p => p.TextEmbedding).HasMaxLength(AiVectors.TextDimensions * sizeof(float));
 
         builder.HasOne(p => p.Owner)
             .WithMany(u => u.Posts)
@@ -29,5 +31,6 @@ internal sealed class PostConfiguration : IEntityTypeConfiguration<Post>
 
         builder.HasIndex(p => new { p.Visibility, p.Type, p.Category, p.DateOccurred });
         builder.HasIndex(p => new { p.OwnerId, p.Status });
+        builder.HasIndex(p => p.NeedsAiIndexing);
     }
 }

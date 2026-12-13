@@ -85,6 +85,8 @@ public sealed class ProfileSqlServerTranslationTests : IDisposable
 
     private sealed class NoStorage : IFileStorage
     {
+        public Task<byte[]> ReadAsync(string key, CancellationToken cancellationToken) => throw new FileNotFoundException(key);
+
         public Task<string> SaveAsync(string folder, byte[] content, string extension, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Not expected in this test.");
 

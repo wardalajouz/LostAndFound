@@ -1,0 +1,44 @@
+{
+  "num_test_pairs": 9,
+  "notes": "Preliminary evaluation on 9 lost/found pairs (own photos). Image and text rows compare against ALL other items; smart_match rows compare only against other items of the same category.",
+  "image_matching_siglip2": {
+    "top1_accuracy": 1.0,
+    "avg_same_item": 0.914,
+    "avg_different_item": 0.587,
+    "threshold_found": 0.75
+  },
+  "semantic_search_bge_m3": {
+    "top1_accuracy": 1.0,
+    "avg_same_item": 0.686,
+    "avg_different_item": 0.439,
+    "threshold_found": 0.556
+  },
+  "smart_match": {
+    "weights": {
+      "image": 0.5,
+      "text": 0.4,
+      "location": 0.1
+    },
+    "image_text_location": {
+      "same_item_min": 0.784,
+      "same_item_mean": 0.831,
+      "different_max": 0.58,
+      "different_mean": 0.488,
+      "threshold_computed": 0.68,
+      "threshold_used_in_api": 0.63
+    },
+    "text_only": {
+      "same_item_min": 0.625,
+      "same_item_mean": 0.718,
+      "different_max": 0.462,
+      "different_mean": 0.424,
+      "threshold_computed": 0.54,
+      "threshold_used_in_api": 0.5
+    },
+    "why_api_thresholds_are_lower": "Test pairs shared the same location (+0.1 bonus). Thresholds were lowered so real matches with a different location are not rejected."
+  },
+  "image_description_qwen3_vl": {
+    "valid_json": "9/9",
+    "known_limitations": "Brand names sometimes misread or auto-corrected; background sometimes mentioned. Output is a suggestion the user can edit."
+  }
+}

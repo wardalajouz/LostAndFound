@@ -31,6 +31,11 @@ const reportWords = {
     pickupInstructions: "Public Pickup Instructions (optional)", verificationDetails: "Private Verification Details (optional)",
     privateVerification: "Keep identifying details private. This field is not shown publicly.",
     publishReport: "Publish Report", saveChanges: "Save Changes", resetForm: "Clear Form",
+    generateDescription: "Generate Description", generatingDescription: "Generating…",
+    aiDescribeNeedsPhoto: "Add a photo below, and AI can suggest the details for you. You can also write them yourself.",
+    aiDescribeReady: "AI suggests details from the first new photo. Check every field before publishing.",
+    aiSuggestionAdded: "AI suggestion added. Check and edit the details before publishing.",
+    aiUnavailable: "The AI description is not available right now. Try again or write the description yourself.",
     missingItemName: "Please enter the item name.",
     invalidItemName: "Item name must be between 2 and 100 characters.",
     missingCategory: "Please select a category.",
@@ -88,6 +93,11 @@ const reportWords = {
     pickupInstructions: "تعليمات الاستلام العامة (اختياري)", verificationDetails: "تفاصيل التحقق الخاصة (اختياري)",
     privateVerification: "احتفظي بالتفاصيل التعريفية خاصة؛ هذا الحقل لا يُعرض علناً.",
     publishReport: "نشر البلاغ", saveChanges: "حفظ التعديلات", resetForm: "مسح النموذج",
+    generateDescription: "توليد الوصف", generatingDescription: "جارٍ التوليد…",
+    aiDescribeNeedsPhoto: "أضيفي صورة بالأسفل، ويمكن للذكاء الاصطناعي اقتراح التفاصيل. ويمكنك كتابتها بنفسك أيضاً.",
+    aiDescribeReady: "يقترح الذكاء الاصطناعي التفاصيل من أول صورة جديدة. راجعي كل الحقول قبل النشر.",
+    aiSuggestionAdded: "تمت إضافة اقتراح الذكاء الاصطناعي. راجعي التفاصيل وعدّليها قبل النشر.",
+    aiUnavailable: "وصف الذكاء الاصطناعي غير متاح حالياً. حاولي مرة أخرى أو اكتبي الوصف بنفسك.",
     missingItemName: "يرجى إدخال اسم الغرض.",
     invalidItemName: "يجب أن يكون اسم الغرض بين 2 و100 حرف.",
     missingCategory: "يرجى اختيار التصنيف.",
@@ -172,6 +182,7 @@ Vue.createApp({
       formError: "",
       formNotice: "",
       busy: false,
+      describing: false,
       // "loading", "ready", "error" or "notFound"; for the edit form and the My Items list.
       loadState: "ready",
       dirty: false,
@@ -205,6 +216,8 @@ Vue.createApp({
     },
     reportType() { return this.postType; },
     isForm() { return this.page !== "my-items"; },
+    // The AI suggestion uses a photo chosen on this page; saved photos are not uploaded again.
+    describePhoto() { return (this.photos.find(photo => photo.file) || {}).file || null; },
     hasFilters() { return this.mySearch !== "" || this.myType !== "All" || this.myStatus !== "All"; }
   },
   watch: {
@@ -313,6 +326,29 @@ Vue.createApp({
     },
     revokePhotoUrls() {
       this.photos.filter(photo => photo.file).forEach(photo => URL.revokeObjectURL(photo.url));
+    },
+    // Fills the form from the AI's suggestion. The description is replaced; other fields are only filled when empty,
+    // so nothing the user already chose is overwritten. The user checks everything before publishing.
+    async generateDescription() {
+      if (!this.describePhoto || this.describing) return;
+      this.formError = "";
+      this.formNotice = "";
+      this.describing = true;
+      try {
+        const suggestion = await findlyApi.describeImage(this.describePhoto);
+        this.form.description = suggestion.description;
+        if (!this.form.color && suggestion.color) this.form.color = suggestion.color;
+        if (!this.form.brand && suggestion.brand) this.form.brand = suggestion.brand;
+        if (!this.form.category && suggestion.category) this.form.category = suggestion.category;
+        this.formNotice = "aiSuggestionAdded";
+      } catch (error) {
+        if (this.handleSignedOut(error)) return;
+        this.formError = error instanceof ApiError && error.status === 503 ? "aiUnavailable"
+          : error instanceof ApiError && error.hasFieldError("Image") ? "photoUnreadable"
+          : commonErrorKey(error) || "aiUnavailable";
+      } finally {
+        this.describing = false;
+      }
     },
     // Returns a dictionary key for the first problem, or "" when the form can be sent.
     validateReport() {

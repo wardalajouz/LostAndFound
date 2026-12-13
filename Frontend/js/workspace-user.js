@@ -317,3 +317,54 @@ const settingsPage = {
     }
   }
 };
+
+// Smart Matches: possible matches for one of the user's active reports, scored by the AI service.
+const smartMatchesPage = {
+  data() {
+    // "", "loading", "Ready", "Pending", "Unavailable" or "error".
+    return { matchStatus: "", matchTimer: null, matchToken: 0 };
+  },
+  computed: {
+    // Dictionary key prefix for the message shown when there are no match cards.
+    matchMessage() {
+      if (!this.selectedMatchReport) return "matchesChoose";
+      return {
+        loading: "matchesLoading", Pending: "matchesPending", Unavailable: "matchesUnavailable", error: "matchesError"
+      }[this.matchStatus] || "matchesNone";
+    }
+  },
+  beforeUnmount() {
+    clearTimeout(this.matchTimer);
+  },
+  methods: {
+    async loadMatches() {
+      clearTimeout(this.matchTimer);
+      const postId = this.selectedMatchReport;
+      const token = ++this.matchToken;
+      this.matchResults = [];
+      if (!postId) {
+        this.matchStatus = "";
+        return;
+      }
+      this.matchStatus = "loading";
+      try {
+        const result = await findlyApi.postMatches(postId);
+        if (token !== this.matchToken) return;
+        this.matchStatus = result.status;
+        this.matchResults = result.matches.map(match => ({
+          id: match.post.id,
+          itemName: match.post.itemName,
+          type: match.post.type,
+          location: match.post.campusLocation.name,
+          imageUrl: match.post.thumbnailUrl ? apiUrl(match.post.thumbnailUrl) : null,
+          score: Math.round(match.score * 100)
+        }));
+        // A new report is analysed in the background; check again shortly.
+        if (result.status === "Pending") this.matchTimer = setTimeout(() => this.loadMatches(), 5000);
+      } catch (error) {
+        if (token !== this.matchToken || this.handleSignedOut(error)) return;
+        this.matchStatus = "error";
+      }
+    }
+  }
+};

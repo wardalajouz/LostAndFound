@@ -20,6 +20,15 @@ public abstract class TestDatabase : IDisposable
             ? new SqlServerTestDatabase(server)
             : new SqliteTestDatabase();
 
+    /// <summary>
+    /// For tests where a background service uses the database while requests do: the shared in-memory SQLite
+    /// connection is not safe for that, so SQLite runs on a file with a connection per use. SQL Server is used as usual.
+    /// </summary>
+    public static TestDatabase CreateForConcurrentUse() =>
+        Environment.GetEnvironmentVariable(SqlServerVariable) is { Length: > 0 } server
+            ? new SqlServerTestDatabase(server)
+            : new SqliteFileTestDatabase();
+
     public abstract DbContextOptionsBuilder Configure(DbContextOptionsBuilder options);
 
     public abstract void Dispose();
@@ -47,6 +56,33 @@ public sealed class SqliteTestDatabase : TestDatabase
         options.UseSqlite(_connection).ReplaceService<IModelCustomizer, SqliteTestModelCustomizer>();
 
     public override void Dispose() => _connection.Dispose();
+}
+
+public sealed class SqliteFileTestDatabase : TestDatabase
+{
+    private readonly string _file = Path.Combine(Path.GetTempPath(), $"findly-test-{Guid.NewGuid():N}.db");
+
+    public SqliteFileTestDatabase()
+    {
+        using AppDbContext context = NewContext();
+        context.Database.EnsureCreated();
+    }
+
+    private string ConnectionString => $"Data Source={_file};Default Timeout=30";
+
+    public override DbContextOptionsBuilder Configure(DbContextOptionsBuilder options) =>
+        options.UseSqlite(ConnectionString).ReplaceService<IModelCustomizer, SqliteTestModelCustomizer>();
+
+    public override void Dispose()
+    {
+        // Pooled connections keep the file open.
+        using (var connection = new SqliteConnection(ConnectionString))
+        {
+            SqliteConnection.ClearPool(connection);
+        }
+
+        File.Delete(_file);
+    }
 }
 
 public sealed class SqlServerTestDatabase : TestDatabase

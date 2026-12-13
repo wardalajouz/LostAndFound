@@ -1,6 +1,6 @@
 # Check every feature on real SQL Server
 
-Runs all 336 tests against SQL Server LocalDB on your laptop. Each test API instance gets its own
+Runs all 582 tests against SQL Server LocalDB on your laptop. Each test API instance gets its own
 new database, created from the real migration, and dropped afterwards. Your `Findly` database is not touched.
 
 ## Run it
@@ -12,9 +12,9 @@ $env:FINDLY_TEST_SQLSERVER = "Server=(localdb)\MSSQLLocalDB;Trusted_Connection=T
 dotnet test LostAndFound.API.Tests
 ```
 
-Expected: `Passed! - Failed: 0, Passed: 336`.
+Expected: `Passed! - Failed: 0, Passed: 582`.
 
-It takes 1 to 3 minutes instead of a few seconds, because it creates about 40 small databases.
+It takes a few minutes instead of a few seconds, because it creates many small databases.
 If it finishes in a few seconds, the variable was not set and the tests ran on SQLite instead.
 
 To go back to the fast SQLite run, close PowerShell or run `Remove-Item Env:FINDLY_TEST_SQLSERVER`.

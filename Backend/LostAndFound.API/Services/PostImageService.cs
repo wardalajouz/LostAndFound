@@ -55,6 +55,7 @@ public sealed class PostImageService(
 
             db.PostImages.AddRange(images);
             post.UpdatedAt = now;
+            post.NeedsAiIndexing = true;
             await db.SaveChangesAsync(cancellationToken);
         }
         catch
@@ -78,6 +79,7 @@ public sealed class PostImageService(
 
         db.PostImages.Remove(image);
         post.UpdatedAt = timeProvider.GetUtcNow();
+        post.NeedsAiIndexing = true;
         await db.SaveChangesAsync(cancellationToken);
 
         await storage.DeleteQuietlyAsync([image.StorageKey], logger);

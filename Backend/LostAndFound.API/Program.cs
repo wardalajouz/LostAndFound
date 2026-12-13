@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using LostAndFound.Api.Ai;
 using LostAndFound.Api.Auth;
 using LostAndFound.Api.Data;
 using LostAndFound.Api.Email;
@@ -29,6 +30,7 @@ builder.Services.AddEmail(builder.Configuration, builder.Environment);
 builder.Services.AddFileStorage(builder.Configuration);
 builder.Services.AddApiSecurity(builder.Configuration);
 builder.Services.AddApplicationServices(builder.Configuration);
+builder.Services.AddAi(builder.Configuration);
 
 var app = builder.Build();
 

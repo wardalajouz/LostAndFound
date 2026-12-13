@@ -51,10 +51,11 @@ Pages that need an account send guests to sign in. Admin pages send other users 
 ## Not covered yet
 
 - Private verification details can only be typed when "Handed to Security" is ticked, as in the design.
-- AI features: not built yet; the AI page still says so. They are the next step.
+- AI features: connected; see `AI-INTEGRATION.md`.
 - Chat has no live connection; open chats check for new messages every 8 seconds.
 
 ## Tests
 
-- Backend: 504 automated tests pass (was 478).
-- Frontend: 428 browser checks against the real API, including every page as guest, user and admin in English and Arabic.
+- Backend: 582 automated tests pass (504 before the AI features).
+- Frontend: 421 browser checks against the real API, including every page as guest, user and admin in English and Arabic,
+  plus 33 for PR #5 and 35 for the AI features.

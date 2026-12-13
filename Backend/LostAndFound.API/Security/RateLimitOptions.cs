@@ -19,10 +19,15 @@ public sealed class RateLimitOptions : IValidatableObject
     [Required]
     public FixedWindowLimit Messages { get; init; } = new() { PermitLimit = 30, WindowSeconds = 60 };
 
+    /// <summary>AI image descriptions, per signed-in user. Each one keeps the AI service's GPU busy for several seconds.</summary>
+    [Required]
+    public FixedWindowLimit Ai { get; init; } = new() { PermitLimit = 10, WindowSeconds = 60 };
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
         NestedOptionsValidation.Validate(Auth, $"{SectionName}:{nameof(Auth)}")
             .Concat(NestedOptionsValidation.Validate(Support, $"{SectionName}:{nameof(Support)}"))
-            .Concat(NestedOptionsValidation.Validate(Messages, $"{SectionName}:{nameof(Messages)}"));
+            .Concat(NestedOptionsValidation.Validate(Messages, $"{SectionName}:{nameof(Messages)}"))
+            .Concat(NestedOptionsValidation.Validate(Ai, $"{SectionName}:{nameof(Ai)}"));
 }
 
 public sealed class FixedWindowLimit
@@ -39,4 +44,5 @@ public static class RateLimitPolicies
     public const string Auth = "auth";
     public const string Support = "support";
     public const string Messages = "messages";
+    public const string Ai = "ai";
 }

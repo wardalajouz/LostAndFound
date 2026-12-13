@@ -14,5 +14,8 @@ public sealed class PostImage
     /// <summary>0 is the thumbnail.</summary>
     public int SortOrder { get; set; }
 
+    /// <summary>The AI vector of the image. Null until indexed, or when the AI service could not read it.</summary>
+    public byte[]? Embedding { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }

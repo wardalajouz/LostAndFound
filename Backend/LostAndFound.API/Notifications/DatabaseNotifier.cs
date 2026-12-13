@@ -79,6 +79,30 @@ public sealed class DatabaseNotifier(AppDbContext db) : INotifier
         }
     }
 
+    public async Task NotifyPossibleMatchAsync(Guid userId, Guid matchingPostId, DateTimeOffset foundAt, CancellationToken cancellationToken)
+    {
+        bool wantsIt = await db.Users
+            .Where(u => u.Id == userId && u.DeletedAt == null)
+            .Select(u => u.NotifyOnSimilarItem)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        bool alreadyTold = await db.Notifications.AnyAsync(
+            n => n.UserId == userId && n.Type == NotificationType.SimilarItemFound && n.PostId == matchingPostId,
+            cancellationToken)
+            || db.Notifications.Local.Any(n => n.UserId == userId && n.Type == NotificationType.SimilarItemFound && n.PostId == matchingPostId);
+
+        if (wantsIt && !alreadyTold)
+        {
+            db.Notifications.Add(new Notification
+            {
+                UserId = userId,
+                Type = NotificationType.SimilarItemFound,
+                PostId = matchingPostId,
+                CreatedAt = foundAt
+            });
+        }
+    }
+
     public async Task MarkChatNotificationsReadAsync(Guid userId, Guid conversationId, CancellationToken cancellationToken) =>
         await db.Notifications
             .Where(n => n.UserId == userId && n.ConversationId == conversationId

@@ -44,7 +44,8 @@ public static class SecurityServiceCollectionExtensions
             options.OnRejected = RejectAsync;
             options.AddPolicy(RateLimitPolicies.Auth, context => PerClientIp(context, limits => limits.Auth));
             options.AddPolicy(RateLimitPolicies.Support, context => PerClientIp(context, limits => limits.Support));
-            options.AddPolicy(RateLimitPolicies.Messages, PerUser);
+            options.AddPolicy(RateLimitPolicies.Messages, context => PerUser(context, limits => limits.Messages));
+            options.AddPolicy(RateLimitPolicies.Ai, context => PerUser(context, limits => limits.Ai));
         });
 
         return services;
@@ -60,11 +61,11 @@ public static class SecurityServiceCollectionExtensions
         FixedWindow($"ip:{ClientIp(context)}", select(Limits(context)));
 
     /// <summary>Signed-in users are limited by account, so many users behind one campus IP do not share a limit.</summary>
-    private static RateLimitPartition<string> PerUser(HttpContext context)
+    private static RateLimitPartition<string> PerUser(HttpContext context, Func<RateLimitOptions, FixedWindowLimit> select)
     {
         Guid? userId = context.RequestServices.GetRequiredService<ICurrentUser>().OptionalId;
         string key = userId is { } id ? $"user:{id}" : $"ip:{ClientIp(context)}";
-        return FixedWindow(key, Limits(context).Messages);
+        return FixedWindow(key, select(Limits(context)));
     }
 
     private static RateLimitPartition<string> FixedWindow(string key, FixedWindowLimit limit) =>

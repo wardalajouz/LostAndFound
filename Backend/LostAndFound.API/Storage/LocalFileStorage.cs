@@ -30,6 +30,9 @@ public sealed partial class LocalFileStorage : IFileStorage
         return key;
     }
 
+    public Task<byte[]> ReadAsync(string key, CancellationToken cancellationToken) =>
+        File.ReadAllBytesAsync(ResolveInsideRoot(key), cancellationToken);
+
     public Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
         File.Delete(ResolveInsideRoot(key));

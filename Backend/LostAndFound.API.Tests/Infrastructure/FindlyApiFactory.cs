@@ -19,7 +19,16 @@ public class FindlyApiFactory : WebApplicationFactory<Program>
 {
     public const string SigningKey = "test-signing-key-that-is-long-enough-for-hmac-sha256";
 
-    private readonly TestDatabase _database = TestDatabase.Create();
+    private readonly TestDatabase _database;
+
+    public FindlyApiFactory() : this(TestDatabase.Create())
+    {
+    }
+
+    protected FindlyApiFactory(TestDatabase database)
+    {
+        _database = database;
+    }
 
     public RecordingEmailService Emails { get; } = new();
 
@@ -41,7 +50,8 @@ public class FindlyApiFactory : WebApplicationFactory<Program>
         // Tests make many requests from one in-memory client; the limits themselves are tested in RateLimitTests.
         ["RateLimiting:Auth:PermitLimit"] = "100000",
         ["RateLimiting:Support:PermitLimit"] = "100000",
-        ["RateLimiting:Messages:PermitLimit"] = "100000"
+        ["RateLimiting:Messages:PermitLimit"] = "100000",
+        ["RateLimiting:Ai:PermitLimit"] = "100000"
     };
 
     /// <summary>Runs code against the test database, for setting up or checking data directly.</summary>

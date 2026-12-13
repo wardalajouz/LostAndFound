@@ -1,0 +1,14 @@
+# Findly AI Service - Python dependencies
+# Tested on Google Colab (Python 3.13, transformers 5.x, T4 GPU).
+# Install a CUDA build of torch for GPU (see https://pytorch.org).
+fastapi
+uvicorn
+python-multipart
+numpy
+pillow
+pydantic
+torch
+transformers>=4.57
+sentence-transformers
+accelerate
+requests

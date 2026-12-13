@@ -1,3 +1,4 @@
+using LostAndFound.Api.Ai;
 using LostAndFound.Api.Auth;
 using LostAndFound.Api.Contracts.Posts;
 using LostAndFound.Api.Contracts.Profile;
@@ -23,6 +24,9 @@ public sealed class SqlServerTranslationTests : IDisposable
     private readonly ICurrentUser _user = new FixedCurrentUser(Guid.NewGuid());
     private readonly IRequestLanguage _language = new FixedRequestLanguage(PreferredLanguage.English);
 
+    private static readonly SemanticSearch NoSemanticSearch =
+        new(new DisabledAiClient(), Microsoft.Extensions.Options.Options.Create(new AiOptions()));
+
     public SqlServerTranslationTests()
     {
         DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
@@ -35,7 +39,7 @@ public sealed class SqlServerTranslationTests : IDisposable
     [Fact]
     public async Task Browse_with_every_filter_translates_to_sql_server()
     {
-        var service = new PostService(_db, _user, _language, new DatabaseNotifier(_db), TimeProvider.System);
+        var service = new PostService(_db, _user, _language, new DatabaseNotifier(_db), NoSemanticSearch, TimeProvider.System);
         var query = new BrowsePostsQuery
         {
             Search = "100%_[x]",
@@ -60,7 +64,7 @@ public sealed class SqlServerTranslationTests : IDisposable
     [Fact]
     public async Task Post_details_translate_to_sql_server()
     {
-        var service = new PostService(_db, _user, _language, new DatabaseNotifier(_db), TimeProvider.System);
+        var service = new PostService(_db, _user, _language, new DatabaseNotifier(_db), NoSemanticSearch, TimeProvider.System);
 
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetByIdAsync(Guid.NewGuid(), CancellationToken.None));
 
@@ -117,6 +121,8 @@ public sealed class SqlServerTranslationTests : IDisposable
 
     private sealed class NoStorage : LostAndFound.Api.Storage.IFileStorage
     {
+        public Task<byte[]> ReadAsync(string key, CancellationToken cancellationToken) => throw new FileNotFoundException(key);
+
         public Task<string> SaveAsync(string folder, byte[] content, string extension, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Not expected in this test.");
 

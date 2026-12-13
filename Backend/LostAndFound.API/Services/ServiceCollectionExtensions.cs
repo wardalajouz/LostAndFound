@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IPublicStatsService, PublicStatsService>()
             .AddScoped<IPostService, PostService>()
             .AddScoped<IPostImageService, PostImageService>()
+            .AddScoped<IAiFeatureService, AiFeatureService>()
             .AddScoped<IMyPostsService, MyPostsService>()
             .AddScoped<IProfileService, ProfileService>()
             .AddScoped<PasswordConfirmation>()

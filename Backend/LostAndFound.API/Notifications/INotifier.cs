@@ -19,6 +19,12 @@ public interface INotifier
     /// <summary>Tells the post's owner that an administrator changed its visibility.</summary>
     Task NotifyPostModeratedAsync(Guid postId, Guid ownerId, DateTimeOffset moderatedAt, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Tells the user that <paramref name="matchingPostId"/> may be the item from one of their reports.
+    /// Each user is told about a given post once, however often it matches.
+    /// </summary>
+    Task NotifyPossibleMatchAsync(Guid userId, Guid matchingPostId, DateTimeOffset foundAt, CancellationToken cancellationToken);
+
     /// <summary>Marks the user's new-message notifications for a chat as read. Runs immediately.</summary>
     Task MarkChatNotificationsReadAsync(Guid userId, Guid conversationId, CancellationToken cancellationToken);
 }

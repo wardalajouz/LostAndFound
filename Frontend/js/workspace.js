@@ -29,7 +29,7 @@ function workspaceErrorKey(error, fallbackKey) {
 Vue.createApp({
   components: { NavShortcuts },
   mixins: [
-    dashboardPage, messagesPage, notificationsPage, profilePage, settingsPage,
+    dashboardPage, messagesPage, notificationsPage, profilePage, settingsPage, smartMatchesPage,
     adminDashboardPage, adminPostsPage, adminUsersPage, adminCasesPage, adminHandoversPage, adminStatsPage
   ],
   data() {
@@ -64,7 +64,6 @@ Vue.createApp({
       adminStatus: "All",
       userFilter: "All",
       selectedHandover: null,
-      aiNotes: "",
       matchReports: [],
       selectedMatchReport: "",
       matchResults: [], // Empty until the AI service is integrated.
@@ -153,6 +152,7 @@ Vue.createApp({
       const requested = this.selectedMatchReport || new URLSearchParams(window.location.search).get("report");
       this.selectedMatchReport = this.matchReports.some(report => report.id === requested) ? requested : "";
       this.matchResults = [];
+      this.loadMatches();
     },
     async loadSignedInName() {
       try {
@@ -266,9 +266,6 @@ Vue.createApp({
       } finally {
         this.busy = false;
       }
-    },
-    showAiNotice() {
-      this.showNotice("aiUnavailable");
     }
   }
 }).mount("#app");

@@ -51,7 +51,6 @@
           <h1>{{ t.smartMatchesTitle }}</h1>
           <p>{{ t.smartMatchesLead }}</p>
         </div>
-        <span class="soft-label">{{ t.aiComingSoon }}</span>
       </div>
       <section class="panel" aria-labelledby="match-report-heading">
         <h2 id="match-report-heading">{{ t.selectMatchReport }}</h2>
@@ -70,7 +69,7 @@
         </div>
         <div v-else>
           <label for="match-report">{{ t.selectMatchReport }}</label>
-          <select id="match-report" class="field-control" v-model="selectedMatchReport" @change="matchResults = []">
+          <select id="match-report" class="field-control" v-model="selectedMatchReport" @change="loadMatches">
             <option value="">{{ t.chooseMatchReport }}</option>
             <option v-for="report in matchReports" :key="report.id" :value="report.id">{{ report.itemName }} — {{ report.type === 'Lost' ? t.lost : t.found }}</option>
           </select>
@@ -96,8 +95,9 @@
         </div>
         <div v-else class="placeholder-block" role="status">
           <div class="placeholder-symbol" aria-hidden="true">✨</div>
-          <h3>{{ t.aiComingSoon }}</h3>
-          <p>{{ t.matchServiceUnavailable }}</p>
+          <h3>{{ t[matchMessage + "Title"] }}</h3>
+          <p>{{ t[matchMessage + "Text"] }}</p>
+          <button v-if="matchMessage === 'matchesUnavailable' || matchMessage === 'matchesError'" type="button" class="btn btn-light" @click="loadMatches">{{ t.tryAgain }}</button>
         </div>
       </section>
     </main>

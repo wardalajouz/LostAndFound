@@ -26,8 +26,8 @@ public static class NotificationText
             (NotificationType.PostResolved, false) => ("Item resolved", $"{Capitalize(item)}, which you messaged about, has been marked as resolved."),
             (NotificationType.PostResolved, true) => ("تم حل البلاغ", $"تم وضع علامة \"تم الحل\" على {item} الذي راسلت بخصوصه."),
 
-            (NotificationType.SimilarItemFound, false) => ("Possible match", $"A post similar to {item} was published."),
-            (NotificationType.SimilarItemFound, true) => ("تطابق محتمل", $"تم نشر بلاغ مشابه لـ {item}."),
+            (NotificationType.SimilarItemFound, false) => ("Possible match", $"{Capitalize(item)} might match one of your reports. Open it to check."),
+            (NotificationType.SimilarItemFound, true) => ("تطابق محتمل", $"قد يكون {item} مطابقاً لأحد بلاغاتك. افتحه للتأكد."),
 
             (NotificationType.PostModerated, false) => ("Update on your post", $"An administrator changed the visibility of {item}."),
             (NotificationType.PostModerated, true) => ("تحديث على منشورك", $"قام أحد المشرفين بتغيير ظهور {item}."),

@@ -1,3 +1,4 @@
+using LostAndFound.Api.Ai;
 using LostAndFound.Api.Auth;
 using LostAndFound.Api.Contracts.Admin;
 using LostAndFound.Api.Contracts.Common;
@@ -17,17 +18,20 @@ public sealed class PostService(
     ICurrentUser currentUser,
     IRequestLanguage requestLanguage,
     INotifier notifier,
+    SemanticSearch semanticSearch,
     TimeProvider timeProvider) : IPostService
 {
     private const string PostNotFound = "Post not found.";
 
-    /// <summary>Public browse: only visible posts that are still active.</summary>
+    /// <summary>
+    /// Public browse: only visible posts that are still active. The search finds words, and also
+    /// reports with the same meaning when the AI service is available.
+    /// </summary>
     public async Task<PagedResponse<PostSummaryResponse>> BrowseAsync(BrowsePostsQuery query, CancellationToken cancellationToken)
     {
         IQueryable<Post> posts = db.Posts
             .AsNoTracking()
-            .Where(post => post.Visibility == PostVisibility.Visible && post.Status == PostStatus.Active)
-            .MatchingSearch(query.Search);
+            .Where(post => post.Visibility == PostVisibility.Visible && post.Status == PostStatus.Active);
 
         if (query.Type is { } type)
         {
@@ -48,6 +52,9 @@ public sealed class PostService(
         {
             posts = posts.Where(post => post.DateOccurred == date);
         }
+
+        IReadOnlyCollection<Guid>? sameMeaning = await semanticSearch.FindAsync(posts, query.Search, cancellationToken);
+        posts = posts.MatchingSearch(query.Search, sameMeaning);
 
         int totalCount = await posts.CountAsync(cancellationToken);
         return await posts
@@ -195,5 +202,6 @@ public sealed class PostService(
         post.PickupInstructions = post.HandedToSecurity ? OptionalText.Normalize(details.PickupInstructions) : null;
         post.VerificationDetails = found ? OptionalText.Normalize(details.VerificationDetails) : null;
         post.UpdatedAt = now;
+        post.NeedsAiIndexing = true;
     }
 }

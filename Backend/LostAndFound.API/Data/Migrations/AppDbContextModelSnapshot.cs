@@ -17,7 +17,7 @@ namespace LostAndFound.API.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -367,6 +367,9 @@ namespace LostAndFound.API.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("NeedsAiIndexing")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("uniqueidentifier");
 
@@ -385,6 +388,10 @@ namespace LostAndFound.API.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<byte[]>("TextEmbedding")
+                        .HasMaxLength(4096)
+                        .HasColumnType("varbinary(4096)");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -407,6 +414,8 @@ namespace LostAndFound.API.Data.Migrations
 
                     b.HasIndex("CampusLocationId");
 
+                    b.HasIndex("NeedsAiIndexing");
+
                     b.HasIndex("OwnerId", "Status");
 
                     b.HasIndex("Visibility", "Type", "Category", "DateOccurred");
@@ -422,6 +431,10 @@ namespace LostAndFound.API.Data.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("Embedding")
+                        .HasMaxLength(3072)
+                        .HasColumnType("varbinary(3072)");
 
                     b.Property<Guid>("PostId")
                         .HasColumnType("uniqueidentifier");

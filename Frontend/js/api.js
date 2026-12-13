@@ -126,6 +126,13 @@ const findlyApi = Object.freeze({
   myPosts: query => signedInRequest("/api/users/me/posts", { query }),
   myPost: postId => signedInRequest("/api/users/me/posts/" + pathPart(postId)),
   myPostStats: () => signedInRequest("/api/users/me/posts/stats"),
+  postMatches: postId => signedInRequest("/api/users/me/posts/" + pathPart(postId) + "/matches"),
+  // The photo is only used for the suggestion; nothing is saved.
+  describeImage: file => {
+    const form = new FormData();
+    form.append("image", file, file.name);
+    return signedInRequest("/api/ai/describe", { method: "POST", form });
+  },
 
   profile: () => signedInRequest("/api/users/me"),
   updateProfile: body => signedInRequest("/api/users/me", { method: "PUT", body }),

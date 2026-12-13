@@ -54,6 +54,12 @@ public sealed class Post
     /// <summary>Deleting a post sets this to Deleted; rows are never removed.</summary>
     public PostVisibility Visibility { get; set; } = PostVisibility.Visible;
 
+    /// <summary>The AI vector of item name, color and description. Null until indexed.</summary>
+    public byte[]? TextEmbedding { get; set; }
+
+    /// <summary>Set when the report is created or changed; the AI indexing then refreshes its vectors and looks for matches.</summary>
+    public bool NeedsAiIndexing { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

@@ -24,6 +24,10 @@ public sealed class ForbiddenException(string detail)
 public sealed class NotFoundException(string detail)
     : ApiException(StatusCodes.Status404NotFound, "Not Found", detail);
 
+/// <summary>A service the API depends on, such as the AI service, cannot answer right now.</summary>
+public sealed class ServiceUnavailableException(string detail)
+    : ApiException(StatusCodes.Status503ServiceUnavailable, "Service Unavailable", detail);
+
 /// <summary>Field-level errors, returned in the same shape as automatic model validation.</summary>
 public sealed class RequestValidationException(IReadOnlyDictionary<string, string[]> errors)
     : ApiException(StatusCodes.Status400BadRequest, "One or more validation errors occurred.", "One or more validation errors occurred.")

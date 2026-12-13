@@ -17,4 +17,16 @@ internal static partial class AppLog
 
     [LoggerMessage(EventId = 2005, Level = LogLevel.Information, Message = "Created admin account {AdminId}.")]
     public static partial void AdminAccountCreated(this ILogger logger, Guid adminId);
+
+    [LoggerMessage(EventId = 2010, Level = LogLevel.Warning, Message = "The AI service could not answer {Path} (status {Status}).")]
+    public static partial void AiServiceCallFailed(this ILogger logger, Exception? exception, string path, int? status);
+
+    [LoggerMessage(EventId = 2011, Level = LogLevel.Error, Message = "The AI service refused the API key. Check Ai:ApiKey.")]
+    public static partial void AiServiceRejectedKey(this ILogger logger);
+
+    [LoggerMessage(EventId = 2012, Level = LogLevel.Warning, Message = "The AI service refused image {ImageId} of post {PostId}; the image is left out of matching.")]
+    public static partial void AiImageRejected(this ILogger logger, Guid postId, Guid imageId);
+
+    [LoggerMessage(EventId = 2013, Level = LogLevel.Error, Message = "AI indexing failed unexpectedly.")]
+    public static partial void AiIndexingFailed(this ILogger logger, Exception exception);
 }
