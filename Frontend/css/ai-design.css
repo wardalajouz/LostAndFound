@@ -1,0 +1,20 @@
+/* Only the new AI interface. Existing report and workspace styles remain unchanged. */
+.ai-field-heading { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.ai-description-button:disabled { cursor: not-allowed; opacity: .65; }
+.ai-feature-note { margin: 3px 0 8px; }
+.smart-matches-page > .panel { margin-bottom: 18px; }
+.smart-matches-page #match-report { margin-top: 8px; max-width: 640px; }
+.smart-matches-page .placeholder-block .button-row { justify-content: center; }
+.smart-match-list { display: grid; gap: 12px; }
+.smart-match-card { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; align-items: start; border: 1px solid #d5e3f6; border-radius: 12px; padding: 14px; background: #fff; }
+.smart-match-photo { width: 110px; height: 100px; object-fit: cover; border-radius: 9px; }
+.smart-match-placeholder { display: grid; place-items: center; background: #eaf0fc; font-size: 24px; }
+.smart-match-body { min-width: 0; overflow-wrap: anywhere; }
+.smart-match-body h3 { margin: 0 0 5px; }
+.smart-match-body p { margin: 5px 0; }
+.smart-match-body progress { display: block; width: min(100%, 260px); margin: 6px 0 12px; accent-color: #2563eb; }
+@media (max-width: 480px) {
+  .ai-field-heading { align-items: flex-start; }
+  .smart-match-card { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .smart-match-photo { width: 72px; height: 72px; }
+}

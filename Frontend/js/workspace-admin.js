@@ -125,7 +125,13 @@ const adminCasesPage = {
         id: shortId(post.id),
         name: post.itemName, arName: post.itemName,
         location: post.campusLocation.name,
-        date: post.resolvedAt ? shortTime(post.resolvedAt, this.language) : this.t.notRecorded
+        date: post.resolvedAt
+          ? new Intl.DateTimeFormat(this.language === "ar" ? "ar-JO" : "en-GB", {
+              dateStyle: "medium",
+              timeStyle: "short",
+              hourCycle: "h23"
+            }).format(new Date(post.resolvedAt))
+          : this.t.notRecorded
       }));
     }
   }

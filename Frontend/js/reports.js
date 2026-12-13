@@ -31,11 +31,13 @@ const reportWords = {
     pickupInstructions: "Public Pickup Instructions (optional)", verificationDetails: "Private Verification Details (optional)",
     privateVerification: "Keep identifying details private. This field is not shown publicly.",
     publishReport: "Publish Report", saveChanges: "Save Changes", resetForm: "Clear Form",
-    missingItemName: "Please enter the item name.", invalidItemName: "Item name must be between 2 and 100 characters.",
+    missingItemName: "Please enter the item name.",
+    invalidItemName: "Item name must be between 2 and 100 characters.",
     missingCategory: "Please select a category.",
     missingColor: "Please enter the item color.",
     missingDescription: "Please enter a description.",
-    invalidDescription: "Description must be between 10 and 2000 characters.", missingLocation: "Choose the campus location.",
+    invalidDescription: "Description must be between 10 and 2000 characters.",
+    missingLocation: "Choose the campus location.",
     missingHandover: "When Handed to Security is selected, enter the security office, handover date and handover time.",
     invalidHandoverDate: "The handover cannot be in the future or before the date the item was found.",
     missingDate: "Choose a valid date that is not in the future.", missingPhoto: "Found reports require at least one photo.",
@@ -91,7 +93,8 @@ const reportWords = {
     missingCategory: "يرجى اختيار التصنيف.",
     missingColor: "يرجى إدخال لون الغرض.",
     missingDescription: "يرجى إدخال وصف الغرض.",
-    invalidDescription: "يجب أن يكون الوصف بين 10 و2000 حرف.", missingLocation: "اختاري الموقع داخل الجامعة.",
+    invalidDescription: "يجب أن يكون الوصف بين 10 و2000 حرف.",
+    missingLocation: "اختاري الموقع داخل الجامعة.",
     missingHandover: "عند اختيار تم التسليم للأمن، يجب إدخال مكتب الأمن وتاريخ التسليم ووقت التسليم.",
     invalidHandoverDate: "لا يمكن أن يكون التسليم في المستقبل أو قبل تاريخ العثور على الغرض.",
     missingDate: "اختاري تاريخاً صحيحاً لا يكون في المستقبل.", missingPhoto: "بلاغ الموجود يحتاج صورة واحدة على الأقل.",
@@ -146,6 +149,7 @@ function formatDay(day, language) {
 }
 
 Vue.createApp({
+  components: { NavShortcuts },
   data() {
     return {
       page: document.body.dataset.page,
@@ -186,6 +190,7 @@ Vue.createApp({
   },
   computed: {
     t() { return reportWords[this.language]; },
+    isAdmin() { return isSignedInAdmin(); },
     pageTitle() {
       if (this.page === "create-lost") return "createLostTitle";
       if (this.page === "create-found") return "createFoundTitle";
@@ -313,9 +318,7 @@ Vue.createApp({
     validateReport() {
       const f = this.form;
       if (!f.itemName.trim()) return "missingItemName";
-
-      if (f.itemName.length < 2 || f.itemName.length > 100)
-        return "invalidItemName";
+      if (f.itemName.length < 2 || f.itemName.length > 100) return "invalidItemName";
       if (!f.category) return "missingCategory";
       if (!f.color.trim()) return "missingColor";
       if (!f.description.trim()) return "missingDescription";
@@ -380,7 +383,7 @@ Vue.createApp({
         try {
           await findlyApi.uploadPostImages(post.id, files);
         } catch (error) {
-          await findlyApi.deletePost(post.id).catch(() => { });
+          await findlyApi.deletePost(post.id).catch(() => {});
           if (this.handleSignedOut(error)) return;
           this.formError = error instanceof ApiError && error.hasFieldError("Images") ? "photoUnreadable" : (commonErrorKey(error) || "uploadFailed");
           return;

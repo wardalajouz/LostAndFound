@@ -129,6 +129,14 @@ const words = {
     message: "Message",
     send: "Send Message",
     contactInvalid: "Please complete every field: name 2–100 characters, a valid email, subject 3–150 characters and message 10–4000 characters.",
+    contactNameRequired: "Please enter your full name.",
+    contactNameLength: "Full name must be 2–100 characters.",
+    contactEmailRequired: "Please enter your email address.",
+    contactEmailInvalid: "Please enter a valid email address (up to 256 characters).",
+    contactSubjectRequired: "Please enter a subject.",
+    contactSubjectLength: "Subject must be 3–150 characters.",
+    contactMessageRequired: "Please enter a message.",
+    contactMessageLength: "Message must be 10–4000 characters.",
     contactSent: "Thank you. Your message was sent to the Findly support team.",
     networkError: "Could not reach Findly. Check your connection and try again.",
     tooManyRequests: "Too many messages. Try again in {minutes} min.",
@@ -263,6 +271,14 @@ const words = {
     message: "الرسالة",
     send: "إرسال",
     contactInvalid: "يرجى إكمال جميع الحقول: الاسم من 2 إلى 100 حرف، وبريد إلكتروني صحيح، والموضوع من 3 إلى 150 حرفاً، والرسالة من 10 إلى 4000 حرف.",
+    contactNameRequired: "يرجى إدخال الاسم الكامل.",
+    contactNameLength: "يجب أن يكون الاسم الكامل من 2 إلى 100 حرف.",
+    contactEmailRequired: "يرجى إدخال البريد الإلكتروني.",
+    contactEmailInvalid: "يرجى إدخال بريد إلكتروني صحيح (بحد أقصى 256 حرفاً).",
+    contactSubjectRequired: "يرجى إدخال الموضوع.",
+    contactSubjectLength: "يجب أن يكون الموضوع من 3 إلى 150 حرفاً.",
+    contactMessageRequired: "يرجى إدخال الرسالة.",
+    contactMessageLength: "يجب أن تكون الرسالة من 10 إلى 4000 حرف.",
     contactSent: "شكراً لك. تم إرسال رسالتك إلى فريق دعم فايندلي.",
     networkError: "تعذر الاتصال بفايندلي. تحقق من اتصالك وحاول مرة أخرى.",
     tooManyRequests: "رسائل كثيرة. حاول مرة أخرى بعد {minutes} دقيقة.",
@@ -343,7 +359,7 @@ const PostCard = {
 };
 
 Vue.createApp({
-  components: { PostCard },
+  components: { PostCard, NavShortcuts },
   data() {
     return {
       page: document.body.dataset.page,
@@ -377,6 +393,7 @@ Vue.createApp({
       contactBusy: false,
       // Dictionary keys, so the messages follow a language change.
       contactError: "",
+      contactFieldErrors: {},
       contactNotice: "",
       contactRetryMinutes: 1
     };
@@ -561,27 +578,64 @@ Vue.createApp({
       this.sortFilter = "newest";
       this.showPage(1);
     },
-    contactFormValid() {
-      const form = this.contactForm;
-      return form.fullName.length >= 2 && form.fullName.length <= 100 &&
-        /^[^\s@]+@[^\s@]+$/.test(form.email) &&
-        form.subject.length >= 3 && form.subject.length <= 150 &&
-        form.message.length >= 10 && form.message.length <= 4000;
+    contactFieldError(field) {
+      const value = this.contactForm[field].trim();
+      if (field === "fullName") {
+        if (!value) return "contactNameRequired";
+        if (value.length < 2 || value.length > 100) return "contactNameLength";
+      } else if (field === "email") {
+        if (!value) return "contactEmailRequired";
+        if (value.length > 256 || !/^[^\s@]+@[^\s@]+$/.test(value) ||
+          this.$refs.contactEmail?.validity.typeMismatch) return "contactEmailInvalid";
+      } else if (field === "subject") {
+        if (!value) return "contactSubjectRequired";
+        if (value.length < 3 || value.length > 150) return "contactSubjectLength";
+      } else if (field === "message") {
+        if (!value) return "contactMessageRequired";
+        if (value.length < 10 || value.length > 4000) return "contactMessageLength";
+      }
+      return "";
+    },
+    contactFieldChanged(field) {
+      // Once a field has an error, clear/update only that field as the user edits it.
+      if (this.contactFieldErrors[field]) {
+        const error = this.contactFieldError(field);
+        if (error) this.contactFieldErrors[field] = error;
+        else delete this.contactFieldErrors[field];
+      }
+      this.contactNotice = "";
     },
     async checkContact() {
+      if (this.contactBusy) return;
       this.contactError = "";
       this.contactNotice = "";
-      if (!this.contactFormValid()) {
-        this.contactError = "contactInvalid";
-        return;
+      this.contactFieldErrors = {};
+      for (const field of ["fullName", "email", "subject", "message"]) {
+        const error = this.contactFieldError(field);
+        if (error) this.contactFieldErrors[field] = error;
       }
+      if (Object.keys(this.contactFieldErrors).length) return;
       this.contactBusy = true;
       try {
         await findlyApi.createSupportTicket({ ...this.contactForm });
         this.contactForm = { fullName: "", email: "", subject: "", message: "" };
         this.contactNotice = "contactSent";
       } catch (error) {
-        this.contactError = commonErrorKey(error) || "contactInvalid";
+        // Map server-side field errors too; other errors remain form-level notices.
+        if (error instanceof ApiError && error.status === 400) {
+          const fieldKeys = {
+            fullName: "contactNameLength", email: "contactEmailInvalid",
+            subject: "contactSubjectLength", message: "contactMessageLength"
+          };
+          for (const field of Object.keys(fieldKeys)) {
+            if (Object.keys(error.errors).some(key => key.toLowerCase() === field.toLowerCase())) {
+              this.contactFieldErrors[field] = this.contactFieldError(field) || fieldKeys[field];
+            }
+          }
+        }
+        if (!Object.keys(this.contactFieldErrors).length) {
+          this.contactError = commonErrorKey(error) || "unexpectedError";
+        }
         // The API always sends Retry-After with 429; 10 minutes is the support limit window, used only if it is missing.
         this.contactRetryMinutes = Math.max(1, Math.ceil((error.retryAfterSeconds || 600) / 60));
       } finally {
